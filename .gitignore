@@ -1,0 +1,26 @@
+# Python and editor state
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.idea/
+
+# Large, reproducible data and trained weights
+Trustworthy_Medical_Segmentation_code/data/
+Trustworthy_Medical_Segmentation_code/results/**/*.pt
+Trustworthy_Medical_Segmentation_code/results/**/__pycache__/
+
+# Rebuildable LaTeX artifacts and local logs
+*.aux
+*.bbl
+*.blg
+*.log
+*.spl
+*.synctex.gz
+texput.log
+MedicalSegmentationElsevier/finalizer.*.log
+
+# Local archives and redundant previews
+*.zip
+MedicalSegmentationArxiv_preview.pdf
+Trustworthy_Medical_Segmentation_arXiv.pdf
