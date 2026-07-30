@@ -3,9 +3,9 @@ from pathlib import Path
 from shutil import copy2
 
 
-ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "MedicalSegmentationArxiv"
-CODE = ROOT / "Trustworthy_Medical_Segmentation_code"
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "manuscripts" / "arxiv"
+CODE = ROOT
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "submission_source"
 
@@ -21,10 +21,10 @@ def main():
     (OUT / "sections").mkdir(parents=True, exist_ok=True)
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
     main_text = (HERE / "main.tex").read_text(encoding="utf-8")
-    main_text = main_text.replace("{../MedicalSegmentationArxiv/sections/", "{sections/")
-    main_text = main_text.replace("{../MedicalSegmentationArxiv/references}", "{references}")
+    main_text = main_text.replace("{../arxiv/sections/", "{sections/")
+    main_text = main_text.replace("{../arxiv/references}", "{references}")
     main_text = main_text.replace(
-        "{{figures/}{../MedicalSegmentationArxiv/}{../Trustworthy_Medical_Segmentation_code/}}",
+        "{{figures/}{../arxiv/}{../../figs/}}",
         "{{figures/}}")
     (OUT / "main.tex").write_text(main_text, encoding="utf-8")
     copy2(SOURCE / "references.bib", OUT / "references.bib")
