@@ -36,6 +36,6 @@ conflicts of interest to declare.
 
 Sincerely,
 
-Pranav Kaliaperumal  
-Corresponding author  
+Pranav Kaliaperumal
+Corresponding author
 pranav.kaliaperumal@ucdenver.edu
