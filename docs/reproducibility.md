@@ -27,7 +27,7 @@ Every number, table, and figure in the paper is produced by running this code.
 | `src/attention_maps.py` | Clean versus corrupted Attention U-Net gate-coefficient maps. |
 | `src/make_graphical_abstract.py` | Produces high-resolution PNG/PDF graphical-abstract assets. |
 | `run_all.sh` | One-command reproduction of everything. |
-| `run_elsevier.sh` | Extended Elsevier experiment track (long-running). |
+| `run_extended.sh` | Extended experiment track (long-running). |
 
 ## Quick start
 
@@ -50,11 +50,11 @@ python src/elsevier_cv.py
 python src/mc_dropout_ablation.py
 ```
 
-Then run `bash src/run_elsevier.sh` (or the individual commands). It trains the
+Then run `bash run_extended.sh` (or the individual commands). It trains the
 third ResUNet baseline, runs all 8 corruptions at 5 severities for all three
 models, executes five-fold cross-validation, creates the extra figures, and
-writes `MedicalSegmentationElsevier/sections/cv_results_generated.tex`.
-The source files for the formatted submission are in `../MedicalSegmentationElsevier/`.
+writes `manuscripts/elsevier/sections/cv_results_generated.tex`.
+The source files for the formatted submission are in `manuscripts/elsevier/`.
 
 ## Design notes
 

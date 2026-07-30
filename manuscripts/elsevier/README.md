@@ -6,11 +6,11 @@ This directory converts the manuscript to Elsevier's `elsarticle` class and cont
 - `highlights.txt` contains four submission bullets, each below Elsevier's 85-character limit.
 - `sections/credit_author_statement.tex` contains the CRediT statement.
 - `sections/data_availability.tex` contains the data-availability statement.
-- `../Trustworthy_Medical_Segmentation_code/figs/graphical_abstract.{png,pdf}` is the graphical abstract.
+- `../../figs/graphical_abstract.{png,pdf}` is the graphical abstract.
 
 ## Generate the revision evidence
 
-From `Trustworthy_Medical_Segmentation_code`:
+From the repository root:
 
 ```bash
 python src/mc_dropout_ablation.py --execute-training

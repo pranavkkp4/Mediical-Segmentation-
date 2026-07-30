@@ -6,8 +6,8 @@ from pathlib import Path
 from paths import RESULTS_DIR
 
 
-ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUTPUT = ROOT / "MedicalSegmentationElsevier" / "sections" / "cv_results_generated.tex"
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_OUTPUT = ROOT / "manuscripts" / "elsevier" / "sections" / "cv_results_generated.tex"
 MODELS = {"unet": "U-Net", "attn": "Attention U-Net", "resunet": "ResUNet"}
 CORRUPTIONS = {
     "gaussian_noise": "Gaussian", "motion_blur": "Motion", "defocus_blur": "Defocus",

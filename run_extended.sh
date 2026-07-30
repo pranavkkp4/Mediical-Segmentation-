@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Extended Elsevier experiment track.  Expected to take several hours on CPU.
 set -e
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")"
 
 python3 src/gen_dataset.py
 python3 src/train.py --name unet

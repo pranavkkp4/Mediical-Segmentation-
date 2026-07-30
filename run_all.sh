@@ -2,7 +2,7 @@
 # One-command reproduction of all experiments, figures, and the paper.
 # Tested on CPU-only hardware (2 cores, 4 GB RAM); no GPU required.
 set -e
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")"
 
 echo "[1/5] Generating synthetic cohort (60 volumes, ~2 min)"
 python3 src/gen_dataset.py

@@ -1,22 +1,29 @@
 # Trustworthy Medical Segmentation
 
-This repository contains a reproducible study of uncertainty-aware 2D brain-tumor
-segmentation under clinically motivated MRI degradation. We compare U-Net, Attention
-U-Net, and ResUNet, estimate uncertainty with Monte Carlo dropout, and evaluate
+Reproducible code for uncertainty-aware 2D brain-tumor segmentation under
+clinically motivated MRI degradation. The study compares U-Net, Attention U-Net,
+and ResUNet, estimates uncertainty with Monte Carlo dropout, and evaluates
 segmentation quality, calibration, and failure detection.
 
-The study uses a procedurally generated multimodal MRI phantom cohort, not patient
-data. It is intended as a controlled research benchmark and not for clinical use.
+The experiments use a procedurally generated synthetic multimodal MRI phantom
+cohort rather than patient data. This project is for research and education, not
+clinical use.
 
 ## Repository layout
 
-- `Trustworthy_Medical_Segmentation_code/` — simulator, models, training, evaluation,
-  ablations, cross-validation, and result-generation scripts.
-- `MedicalSegmentationArxiv/` — manuscript source shared by the paper variants.
-- `MedicalSegmentationElsevier/` — Elsevier `elsarticle` manuscript, highlights,
-  CRediT statement, graphical abstract, and a self-contained submission bundle.
+```text
+src/                 Simulation, models, training, evaluation, and analysis
+data/                Generated synthetic cohort
+results/             Metrics, histories, weights, and ablation outputs
+figs/                Generated figures and graphical abstracts
+paper/               Generated HTML manuscript
+manuscripts/arxiv/   arXiv-style manuscript source
+manuscripts/elsevier/Journal submission source and upload bundle
+docs/                Reproducibility notes
+archive/             Exported ZIP/PDF artifacts
+```
 
-## Reproduce the experiments
+## Reproduce the fixed-split study
 
 Install the required packages:
 
@@ -24,53 +31,35 @@ Install the required packages:
 pip install numpy scipy torch matplotlib pillow
 ```
 
-From `Trustworthy_Medical_Segmentation_code/`, run the original fixed-split study:
+From the repository root:
 
 ```bash
-python src/gen_dataset.py
-python src/train.py --name unet
-python src/train.py --name attn
-python src/evaluate.py --models unet,attn
+bash run_all.sh
+python src/verify_results.py
 ```
 
-To reproduce the extended Elsevier revision, train the three baselines, run the
-dropout ablation and patient-level five-fold cross-validation, then render the
-results section:
+The generated dataset is written to `data/`, metrics to `results/`, figures to
+`figs/`, and the completed HTML manuscript to `paper/final.html`.
+
+## Run the extended experiments
+
+The extended track adds the ResUNet baseline, dropout and MC-pass ablations,
+attention maps, and patient-level five-fold cross-validation. It is CPU-intensive:
 
 ```bash
-python src/mc_dropout_ablation.py --execute-training
-python src/elsevier_cv.py --execute-training
-python src/generate_elsevier_results.py
+bash run_extended.sh
 ```
 
-The full extended revision is CPU-intensive. The generated metrics are written to
-`results/elsevier_ablation/` and `results/elsevier_cv/`.
+Revision evidence is written to `results/elsevier_ablation/` and
+`results/elsevier_cv/`, and the generated LaTeX section is written to
+`manuscripts/elsevier/sections/cv_results_generated.tex`.
 
-## Build the Elsevier paper
+## Build the submission source
 
 ```bash
-cd MedicalSegmentationElsevier
+cd manuscripts/elsevier
 python prepare_submission.py
-cd submission_source
-bibtex main
-pdflatex main.tex
-pdflatex main.tex
 ```
 
-The final submission-ready PDF is `MedicalSegmentationElsevier/submission_source/main.pdf`.
-
-## Main outputs
-
-The completed revision reports:
-
-- 5-fold patient-level cross-validation with mean and standard deviation for Dice,
-  HD95, uncertainty calibration error, and failure-detection AUROC.
-- Paired Wilcoxon tests for U-Net versus Attention U-Net.
-- Dropout-rate and MC-pass-count ablations.
-- Attention-gate visualizations under clean, Gaussian-noise, and contrast-shift inputs.
-
-## License and use
-
-Please verify the cited sources, author details, and journal requirements before any
-formal submission. The code and synthetic data workflow are provided for research and
-educational use.
+The self-contained upload directory is
+`manuscripts/elsevier/submission_source/`.

@@ -6,9 +6,9 @@ __pycache__/
 .idea/
 
 # Large, reproducible data and trained weights
-Trustworthy_Medical_Segmentation_code/data/
-Trustworthy_Medical_Segmentation_code/results/**/*.pt
-Trustworthy_Medical_Segmentation_code/results/**/__pycache__/
+data/
+results/**/*.pt
+results/**/__pycache__/
 
 # Rebuildable LaTeX artifacts and local logs
 *.aux
@@ -18,9 +18,9 @@ Trustworthy_Medical_Segmentation_code/results/**/__pycache__/
 *.spl
 *.synctex.gz
 texput.log
-MedicalSegmentationElsevier/finalizer.*.log
+manuscripts/elsevier/finalizer.*.log
 
 # Local archives and redundant previews
 *.zip
-MedicalSegmentationArxiv_preview.pdf
-Trustworthy_Medical_Segmentation_arXiv.pdf
+archive/*.pdf
+archive/*.log
