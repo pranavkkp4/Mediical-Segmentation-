@@ -1,0 +1,165 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Clean Test Set Performance}
+
+On the clean test set, Attention U-Net performs better than the standard U-Net in every region of the BraTS hierarchy (Table~\ref{tab:clean-performance}). The largest improvement is for enhancing tumor ($+0.48$ Dice points), while whole-tumor Dice increases by $+0.17$ points. HD95 also decreases, suggesting more precise boundary placement. The whole-tumor Dice values fall within the numerical range often reported for 2D U-Net-style glioma segmentation~\cite{isensee2021nnunet,myronenko2018brain}. Direct comparison nevertheless requires caution because our synthetic cohort is easier and more controlled than real BraTS data. We focus on the models' relative behavior under identical degradations rather than their absolute scores.
+
+\begin{table*}[!t]
+\caption{Clean Test Set Segmentation Performance}
+\label{tab:clean-performance}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\hline
+& \multicolumn{2}{c}{Enh. Tumor} & \multicolumn{2}{c}{Tumor Core} & \multicolumn{2}{c}{Whole Tumor} & & \\
+\cline{2-3}\cline{4-5}\cline{6-7}
+Model & Dice & IoU & Dice & IoU & Dice & IoU & HD95 (px) & Params \\
+\hline
+U-Net       & 0.9704 & 0.9507 & 0.9773 & 0.9630 & 0.9881 & 0.9775 & 0.07 & 1.09M \\
+Attn U-Net  & 0.9751 & 0.9567 & 0.9820 & 0.9690 & 0.990  & 0.9805 & 0.05 & 1.11M \\
+\hline
+\end{tabular*}
+\end{table*}
+
+\subsection{Robustness Under Clinical Degradation}
+
+At severity 3, whole-tumor Dice depends strongly on the corruption type (Table~\ref{tab:severity3} and Fig.~\ref{fig:corruption-bars}). Contrast shift causes the largest decrease for Attention U-Net (75.6\%), whereas Gaussian noise is most damaging for U-Net; contrast shift reduces U-Net performance by 60.2\%. Both models tolerate JPEG compression and brightness shift relatively well. Attention U-Net matches or exceeds U-Net for 7 of the eight corruption types, although its advantage is not universal. Attention gating may improve feature selection, but it does not by itself provide robustness to heavy additive noise or extreme contrast shift, much less guarantee clinical safety.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_corruption_bars.pdf}
+\caption{Whole-tumor Dice coefficient under eight corruption types at severity level 3. Dashed lines show clean-data performance for each model.}
+\label{fig:corruption-bars}
+\end{figure*}
+
+\begin{table*}[!t]
+\caption{Whole Tumor Dice Under Severity-3 Clinical Degradation}
+\label{tab:severity3}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccc@{}}
+\hline
+Model & Clean & Gauss. & Motion & Defoc. & LowRes & Contr. & Bright & Occl. & JPEG \\
+\hline
+U-Net      & 0.9881 & 0.323 & 0.962 & 0.958 & 0.953 & 0.393 & 0.983 & 0.898 & 0.985 \\
+Attn U-Net & 0.990  & 0.486 & 0.962 & 0.958 & 0.955 & 0.241 & 0.987 & 0.900 & 0.988 \\
+\hline
+\end{tabular*}
+\end{table*}
+
+\subsection{Severity Progression Analysis}
+
+The five-level trajectories in Fig.~\ref{fig:severity} show that performance does not decline uniformly; Table~\ref{tab:gaussian-progression} details the Gaussian-noise trajectory. Attention U-Net tolerates mild Gaussian noise, retaining a whole-tumor Dice of 0.986 at severity 2. Performance then drops sharply at severity 3 and reaches 0.089 by severity 5. Motion blur, defocus blur, low resolution, occlusion, and JPEG compression produce more gradual declines, likely because they preserve more spatial structure. The abrupt failures arise when noise or global intensity changes disrupt the contrast cues used by the convolutional filters.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_severity.pdf}
+\caption{Progressive performance degradation as corruption severity increases from 1 (mild) to 5 (severe). Solid lines: Attention U-Net; dashed lines: U-Net.}
+\label{fig:severity}
+\end{figure*}
+
+\begin{table*}[!t]
+\caption{Gaussian Noise Severity Progression (Whole Tumor Dice)}
+\label{tab:gaussian-progression}
+\centering
+\begin{tabular}{lccccc}
+\hline
+Model & Sev 1 & Sev 2 & Sev 3 & Sev 4 & Sev 5 \\
+\hline
+U-Net      & 0.988 & 0.951 & 0.323 & 0.110 & 0.062 \\
+Attn U-Net & 0.989 & 0.986 & 0.486 & 0.193 & 0.089 \\
+\hline
+\end{tabular}
+\end{table*}
+
+The numerical declines also have a clinical interpretation. Published radiotherapy studies discuss Dice values of approximately 0.75--0.86 as reference points for spatial agreement with expert contours, particularly when treatment margins approach critical brain structures~\cite{wong2020comparing,bakx2023clinical}. These values do not define a universal acceptance threshold, and radiation oncologists or neuroradiologists continue to review and correct automated contours. Most severity-3 corruptions in our experiments meet or exceed the cited reference values. Additive sensor noise and strong contrast shift do not: Attention U-Net records 0.486 under severity-3 Gaussian noise and 0.089 by severity 5. Explicit failure detection is most important in this regime.
+
+\subsection{Uncertainty Calibration Analysis}
+
+Table~\ref{tab:uncertainty-calibration} reports Attention U-Net calibration under representative corruptions, while Fig.~\ref{fig:radar-heatmap} places the calibration and robustness results side by side. On the 120 tumor-bearing slices used for MC analysis, the stochastic predictive mean attains a whole-tumor Dice of 0.911 under severity-3 Gaussian noise. Table~\ref{tab:severity3} reports 0.486 for deterministic inference on the full 400-slice test set. Because the evaluation populations differ, these values do not isolate an effect of model averaging. The calibration analysis yields three observations:
+
+\begin{enumerate}
+\item Under severity-3 Gaussian noise, predictive entropy separates failed from successful segmentations with AUROC 0.843. On clean data, the minimum whole-tumor Dice is 0.887, and 0 of 120 slices fall below the 0.65 failure threshold.
+\item At the slice level, uncertainty and error are moderately positively correlated under severity-3 Gaussian noise ($r=0.53$; Fig.~\ref{fig:uncertainty-scatter}). Slices with higher uncertainty therefore tend to have larger segmentation errors.
+\item Among the severity-3 conditions, contrast-shift failures are detected most reliably (AUROC $=0.992$; Fig.~\ref{fig:failure-roc}), whereas milder corruptions yield too few failures for reliable discrimination. Occlusion is an informative intermediate case: failures occur, but entropy ranks them poorly (AUROC 0.293). The uncertainty signal consequently appears more dependable for global intensity degradations than for spatially localized artifacts.
+\end{enumerate}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_radar_heatmap.pdf}
+\caption{(a) Radar chart comparing model robustness across the corruption spectrum at severity 3. (b) Heatmap of segmentation and calibration metrics (Dice, UCE, failure AUROC, uncertainty--error correlation) across corruption types for Attention U-Net at severity 3.}
+\label{fig:radar-heatmap}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_unc_scatter.pdf}
+\caption{Scatter plots of slice-level mean predictive entropy versus segmentation error for (a) U-Net ($r=0.88$) and (b) Attention U-Net ($r=0.53$) under Gaussian noise at severity 3. Each point represents one test slice; the red dashed line shows the linear regression fit.}
+\label{fig:uncertainty-scatter}
+\end{figure*}
+
+\begin{table*}[!t]
+\caption{Uncertainty Calibration Metrics Under Corruption (Attention U-Net, Severity 3)}
+\label{tab:uncertainty-calibration}
+\centering
+\begin{tabular}{lccccc}
+\hline
+Degradation & Dice & UCE & ECE & Fail AUC & U-Err $r$ \\
+\hline
+Clean            & 0.982 & 0.048 & 0.003 & --    & 0.02 \\
+Gaussian Noise   & 0.911 & 0.027 & 0.025 & 0.843 & 0.53 \\
+Motion Blur      & 0.948 & 0.032 & 0.039 & 0.252 & $-0.10$ \\
+Defocus Blur     & 0.948 & 0.042 & 0.030 & 0.109 & $-0.16$ \\
+Low Resolution   & 0.932 & 0.027 & 0.064 & 0.160 & $-0.14$ \\
+Contrast Shift   & 0.205 & 0.089 & 0.101 & 0.992 & 0.83 \\
+Brightness Shift & 0.981 & 0.049 & 0.023 & --    & $-0.07$ \\
+Occlusion        & 0.793 & 0.167 & 0.196 & 0.293 & $-0.29$ \\
+JPEG Compression & 0.980 & 0.045 & 0.002 & --    & $-0.03$ \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig6_roc.pdf}
+\caption{Failure detection ROC curves using slice-level mean predictive entropy as the failure predictor (Attention U-Net). All corruption conditions are evaluated at severity 3; conditions with no failed slices are omitted because an ROC cannot be defined for them.}
+\label{fig:failure-roc}
+\end{figure*}
+
+\subsection{Monte Carlo Dropout Visualization}
+
+Figure~\ref{fig:qualitative} shows the MC dropout output for a representative test slice with a whole-tumor Dice of 0.980. Rather than forming a uniform field, uncertainty concentrates along the tumor margin and in nearby ambiguous tissue; the measured boundary-to-interior entropy ratio is $1.8\times$. On MRI, the transition between edema and healthy brain tissue is often gradual, which makes the true extent of abnormal tissue difficult to determine even for expert radiologists~\cite{porz2014multimodal}. Subtle intensity variation and overlapping appearances among edema, inflammation, and normal white matter further obscure the margin~\cite{jin2020artificial}. This spatial alignment resembles probabilistic segmentation behavior under ambiguous annotations~\cite{kohl2018probabilistic}, but a single synthetic example cannot establish clinical significance.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig7_qualitative.pdf}
+\caption{Monte Carlo dropout uncertainty visualization: (a) T2-FLAIR input slice with hyperintense tumor, (b) BraTS-convention synthetic ground truth mask, (c) Attention U-Net prediction mask, (d) predictive uncertainty map (hot colors = high uncertainty). The map emphasizes tumor margins and nearby ambiguous tissue.}
+\label{fig:qualitative}
+\end{figure*}
+
+\subsection{Selective Prediction Analysis}
+
+Figure~\ref{fig:failure-roc} presents the failure-detection ROC curves; Table~\ref{tab:selective-coverage} and Fig.~\ref{fig:selective} report coverage as the uncertainty threshold changes. At the 75\% coverage operating point, the analysis retains 75\% of test-slice predictions and marks the remaining 25\% for review. With the most uncertain outputs withheld, Dice on retained predictions increases from 0.990 to 0.994. This simulated reject policy illustrates how selective classification could prioritize review~\cite{geifman2017selective}; its clinical utility requires prospective validation.
+
+\begin{table*}[!t]
+\caption{Selective Prediction Coverage (Attention U-Net, Clean Data)}
+\label{tab:selective-coverage}
+\centering
+\begin{tabular}{lccc}
+\hline
+Uncertainty Threshold & Coverage & Dice (Retained) & Routed to Review \\
+\hline
+Strict          & 90\% & 0.991 & 10\% \\
+Operating point & 75\% & 0.994 & 25\% \\
+Lenient         & 60\% & 0.996 & 40\% \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig8_selective.pdf}
+\caption{Selective prediction tradeoff curves for U-Net and Attention U-Net on clean test data. As the uncertainty threshold tightens, more predictions are marked for review (decreasing coverage) but the Dice on retained predictions increases. The starred operating point (75\% coverage) illustrates one candidate threshold within this test set.}
+\label{fig:selective}
+\end{figure}

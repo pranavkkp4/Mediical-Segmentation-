@@ -1,0 +1,83 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array,booktabs,multirow,tabularx}
+\usepackage{url}
+\usepackage[font=normalsize,labelfont=bf]{caption}
+
+\graphicspath{{figures/}}
+\setlength{\columnsep}{0.25in}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.12}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\emergencystretch=2em
+\raggedbottom
+
+% Keep display headings within the requested 10--14 point range.
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -0.2ex}%
+  {0.9ex \@plus 0.2ex}%
+  {\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.7ex \@plus -0.4ex \@minus -0.2ex}%
+  {0.6ex \@plus 0.2ex}%
+  {\normalfont\normalsize\itshape}}
+\makeatother
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+  {\large\bfseries Trustworthy Medical Segmentation: Uncertainty-Aware U-Net
+  Evaluation Under Clinical Image Degradation\par}
+  \vspace{0.8em}
+  \begin{minipage}{0.47\textwidth}
+    \centering
+    Pranav Kaliaperumal\\
+    \textit{Department of Computer Science}\\
+    \textit{University of Colorado Denver}\\
+    Aurora, CO, USA\\
+    \url{pranav.kaliaperumal@ucdenver.edu}
+  \end{minipage}\hfill
+  \begin{minipage}{0.47\textwidth}
+    \centering
+    Manisha Kaliaperumal\\
+    \textit{Department of Biology (Pre-Medical)}\\
+    \textit{Creighton University}\\
+    Omaha, NE, USA\\
+    \url{manishakaliaperumal@creighton.edu}
+  \end{minipage}
+\end{center}
+\vspace{0.8em}
+
+\noindent\textbf{\textit{Abstract}---}Medical image segmentation models often achieve high benchmark accuracy under ideal imaging conditions yet may fail without an explicit warning when clinical images are degraded. Sensor noise, patient motion, low-resolution acquisition, and contrast variability can alter a model's output. We evaluate uncertainty-aware segmentation under controlled clinical degradation using a reproducible framework. The experiments draw on a synthetic multimodal brain tumor MRI cohort generated with a biophysical phantom simulator that follows the BraTS protocol. We train U-Net and Attention U-Net baselines for multiclass tumor subregion segmentation, then augment both models with Monte Carlo dropout to estimate per-voxel uncertainty. We measure segmentation accuracy across all corruption conditions and assess calibration, failure detection, and selective prediction on clean data and the eight severity-3 conditions. Attention U-Net achieves a whole-tumor Dice of 0.990 on clean data, but its performance falls to 0.089 under severe Gaussian noise. Under severity-3 Gaussian noise, predictive uncertainty is moderately correlated with segmentation error (Pearson $r=0.53$) and yields a failure-detection AUROC of 0.843. For physician-in-the-loop radiology, this uncertainty signal is a candidate quality-assurance measure rather than a substitute for expert review. We designed the implementation and evaluation protocol to support direct reproduction.
+
+\vspace{0.5em}
+\noindent\textit{Index Terms}---Medical image segmentation, uncertainty quantification, Monte Carlo dropout, robustness evaluation, brain tumor segmentation, attention mechanism, clinical image degradation, synthetic phantom.
+\vspace{1em}
+]
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/methods}
+\input{sections/experimental_data}
+\input{sections/experimental_setup}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}

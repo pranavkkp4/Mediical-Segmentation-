@@ -1,0 +1,23 @@
+\section{Experimental Data}
+\label{sec:experimental-data}
+
+\subsection{Synthetic Multimodal Cohort}
+
+We created 60 synthetic brain-tumor volumes with a purpose-built biophysical phantom simulator inspired by BrainWeb. For each subject, the simulator produces a $64\times128\times128$ head volume containing cerebrospinal fluid, gray matter, white matter, and skull. Smooth random fields and elastic deformations introduce anatomical variation. Each tumor has nested edema, enhancing-rim, and necrotic/non-enhancing compartments, encoded with the BraTS convention: NCR/NET=1, ED=2, and ET=4.
+
+We synthesized T1, T1Gd, T2, and T2-FLAIR images from tissue- and compartment-specific intensity priors. The simulator also adds texture, a low-frequency bias field, partial-volume smoothing, acquisition-level contrast and signal-to-noise variation, and sensor noise. We z-score normalized every modality within the head mask.
+
+This contrast model reflects how the modalities are used in practice. Gadolinium brightens regions with blood--brain barrier disruption and can highlight active tumor \cite{acr2024contrast}. T1 provides anatomical context; T1Gd highlights enhancing tissue and abnormal vasculature; T2 is sensitive to fluid and edema; and FLAIR suppresses cerebrospinal-fluid signal, making abnormality near fluid spaces easier to inspect \cite{acs2025mri}. Together, the four scans describe the tumor and its surroundings more fully than a single sequence.
+
+We extracted 2,400 axial slices from the 60 volumes, or 40 slices per volume, with an 80\% probability of choosing a tumor-bearing slice. We split data by patient: 42 volumes (1,680 slices) for training, 8 volumes (320 slices) for validation, and 10 volumes (400 slices) for testing. No patient appears in more than one group. As Fig.~\ref{fig:dataset} shows, 49 volumes (82\%) contain tumor and 47\% of sampled slices are tumor-bearing. Background still accounts for 99\% of pixels on average, so whole-image accuracy alone would be misleading.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_dataset.pdf}
+\caption{(a) Volume-level tumor presence and (b) slice-level pixel-class distribution in our synthetic cohort. The predominance of background creates the class imbalance typical of tumor segmentation.}
+\label{fig:dataset}
+\end{figure*}
+
+\subsection{Clinical Workflow Context}
+
+We do not evaluate clinical deployment or electronic-health-record integration. In practice, a system such as ours would need to sit alongside physician documentation and structured reporting rather than operate in isolation. The de-identified NBME notes dataset illustrates one form of clinical documentation \cite{kaggle2022nbme}. Future work could examine whether estimates of tumor volume, edema extent, and location can contribute to structured reports and connect with clinical history or pathology information \cite{tordjman2025llm,pons2016nlp}. We also need validation on real clinical scans, including BraTS data \cite{menze2015brats,bakas2017advancing,bakas2018identifying}. Here, the phantom cohort gives us a controlled testbed without patient-data restrictions.

@@ -1,0 +1,20 @@
+\section{Related Work}
+\label{sec:related-work}
+
+\subsection{Medical Image Segmentation Architectures}
+
+U-Net remains the reference encoder--decoder architecture for biomedical segmentation \cite{ronneberger2015unet}. Its skip connections carry high-resolution information from the encoder to the decoder, which helps preserve fine boundaries. Later work introduced attention gates, nested pathways, residual blocks, and transformer encoders. Attention U-Net places gates on skip connections so that the decoder can emphasize relevant foreground features and suppress background activity \cite{oktay2018attention}. Reports across abdominal CT, cardiac MRI, and other applications suggest that this mechanism can improve accuracy and offer an interpretable spatial signal, although its benefits vary by task \cite{xie2023attention,gu2021canet}.
+
+The BraTS challenge has been a major driver of progress in glioma segmentation \cite{menze2015brats,bakas2017advancing,bakas2018identifying}. Competitive approaches often combine U-Net-style encoders with residual connections, deep supervision, and multiscale feature fusion \cite{isensee2021nnunet}. Myronenko demonstrated that a carefully regularized U-Net can be highly competitive without elaborate architectural additions \cite{myronenko2018brain}. nnU-Net later showed the value of adapting preprocessing, topology, and postprocessing to the dataset at hand \cite{isensee2021nnunet}. We position our models as compact 2D backbones for a controlled robustness study rather than as replacements for those clinical-scale systems.
+
+\subsection{Uncertainty Quantification in Medical Imaging}
+
+Researchers have increasingly asked whether model uncertainty can help clinicians judge segmentation quality. In prostate MRI, Mehrtash et al.\ linked MC-dropout uncertainty to radiologist disagreement \cite{mehrtash2020confidence}. Kwon et al.\ used Bayesian uncertainty to guide active learning for stroke-lesion segmentation \cite{kwon2020uncertainty}. Other studies have made a related point: an uncertainty score is useful only if it reliably tracks errors \cite{jungo2019assessing,carannante2021trustworthy}.
+
+The distinction between epistemic and aleatoric uncertainty is helpful in this setting \cite{kendall2017uncertainties}. More data can reduce epistemic uncertainty, whereas aleatoric uncertainty reflects irreducible ambiguity in the acquisition or at tissue boundaries. In our experiments, MC dropout gives us a tractable way to examine predictive uncertainty when image quality shifts away from the training distribution.
+
+\subsection{Robustness and Corruption Benchmarking}
+
+ImageNet-C showed that high-performing classifiers can lose substantial accuracy under common image corruptions \cite{hendrycks2019benchmarking}. Medical imaging has adopted this type of stress test more gradually. M{\aa}rtensson et al.\ reported marked MRI performance losses across scanners and protocols \cite{martensson2020reliability}, while Panfilov et al.\ explored denoising networks as one way to improve robustness \cite{panfilov2019improving}. Our benchmark brings this perspective to brain tumor segmentation and pairs it with calibration and failure-detection analyses.
+
+Manual contouring also contains genuine uncertainty. Multi-rater datasets resolve disagreements through consensus, but the resulting label is still an approximation of a difficult clinical judgment \cite{menze2015brats}. Disagreement is particularly common at the transitions among enhancing tumor, edema, and necrosis \cite{porz2014multimodal}. That context motivates our focus on both mask accuracy and the model's ability to signal uncertainty.

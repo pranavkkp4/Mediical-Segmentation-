@@ -1,0 +1,15 @@
+\section{Experimental Setup}
+\label{sec:experimental-setup}
+
+\subsection{Implementation Details}
+
+We implemented the experiments in PyTorch 2.8 on a CPU-only machine with two cores and 4 GB of RAM. We deliberately used modest hardware so that others can reproduce the workflow without specialized accelerators. Each baseline trained for at most 18 epochs with early stopping; in the reported run, U-Net and Attention U-Net both completed 18 epochs. We used a batch size of 24. U-Net has 1.09M trainable parameters and Attention U-Net has 1.11M. On this machine, one baseline takes roughly 11 minutes to train, and the original two-model evaluation suite takes about 0.8 hours.
+
+\subsection{Experimental Protocol}
+
+We ran the study in three stages:
+\begin{enumerate}
+    \item \textit{Baseline training.} We trained U-Net and Attention U-Net on clean training slices for up to 18 epochs, using early stopping.
+    \item \textit{Corruption evaluation.} We evaluated both models on clean test data and on all 40 corrupted settings (eight corruption types at five severity levels) over the 400-slice test set.
+    \item \textit{Uncertainty analysis.} We drew $T=30$ MC-dropout samples for clean data and each severity-3 corruption on 120 tumor-bearing test slices, then calculated calibration, failure-detection, and selective-prediction measures.
+\end{enumerate}

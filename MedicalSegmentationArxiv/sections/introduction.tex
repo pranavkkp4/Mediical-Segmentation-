@@ -1,0 +1,20 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Deep learning now supports a growing number of medical-image analysis systems, including prototypes used to outline organs, lesions, and tumor boundaries. U-Net and attention-based variants have performed particularly well on benchmark datasets \cite{ronneberger2015unet,oktay2018attention}. Yet strong benchmark performance does not guarantee that a model will behave safely in the reading room. MRI acquisitions vary: a scan may be noisy, blurred by motion, acquired with an unfamiliar protocol, or affected by partial-volume effects \cite{hendrycks2019benchmarking,kamnitsas2017efficient}. When that happens, a model can return a plausible-looking mask even when the mask is wrong. For a clinician planning surgery or radiotherapy, that silent failure matters. Reliable clinical use therefore requires more than accuracy; it requires a useful indication of when the model may not be trustworthy \cite{ghesu2019quantifying}.
+
+In our study, we use uncertainty estimates to make that limitation visible. Voxel-level uncertainty maps can draw attention to parts of a segmentation that deserve review \cite{gal2016dropout}. We use Monte Carlo (MC) dropout because it offers a practical approximation to Bayesian inference without redesigning the network or fitting an expensive posterior. Repeated stochastic forward passes produce a predictive distribution. From that distribution, we estimate uncertainty associated with limited model knowledge as well as uncertainty that arises from ambiguity in the image itself \cite{gal2016dropout}.
+
+\subsection{Contributions}
+
+Our study makes the following contributions:
+\begin{enumerate}
+    \item We develop a reproducible robustness benchmark for multimodal brain MRI, covering eight clinically motivated corruption types at five severity levels.
+    \item We generate a controlled cohort of 60 synthetic brain tumor MRI volumes with BraTS-convention labels using an open-source biophysical phantom simulator.
+    \item We compare U-Net and Attention U-Net for tumor-subregion segmentation, and we examine how attention gates respond to clean and degraded inputs.
+    \item We use MC dropout and calibration analyses to test whether predictive uncertainty identifies segmentation failures on clean data and under severity-3 corruptions.
+    \item We study selective prediction as a coverage--accuracy trade-off and illustrate a review rule that sends uncertain slice-level outputs to an expert.
+    \item We provide an end-to-end reproducibility pipeline for simulation, training, corruption generation, uncertainty analysis, figures, and manuscript assembly.
+\end{enumerate}
+
+Accurate glioma segmentation turns an image into measurements that can inform treatment planning and follow-up. Clinicians use tumor contours to estimate burden, define surgical or radiotherapy targets, and track change over time \cite{jin2020artificial}. Errors can have consequences in both directions: a mask that is too small may exclude tumor from a planned field, while one that is too large may expose healthy tissue to unnecessary treatment \cite{wong2020comparing}. For that reason, we treat uncertainty as a quality-assurance signal for clinicians, not as a substitute for their judgment.
