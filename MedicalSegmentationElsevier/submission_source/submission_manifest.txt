@@ -1,0 +1,18 @@
+Required submission files
+
+1. Manuscript
+   submission_source/main.pdf
+
+2. Highlights
+   highlights.txt
+
+3. Cover letter
+   cover_letter.txt
+
+4. Declaration of competing interests
+   declaration_of_competing_interests.txt
+
+Supporting files
+
+- graphical abstract: submission_source/figures/graphical_abstract.png
+- LaTeX source package: submission_source/main.tex, references.bib, sections/, figures/
