@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trustworthy Medical Segmentation</title>
+<style>
+@page { size: letter; margin: 0.75in 0.62in 1.0in 0.62in; }
+* { box-sizing: border-box; }
+body { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 10pt;
+       color: #000; line-height: 1.18; margin: 0; padding: 0; }
+.frontmatter { width: 100%; }
+h1.title { font-size: 24pt; font-style: italic; font-weight: normal; text-align: center;
+           margin: 0 0 14pt 0; line-height: 1.15; }
+.authors { display: table; width: 100%; margin-bottom: 12pt; }
+.author { display: table-cell; text-align: center; width: 50%; padding: 0 12pt; vertical-align: top; }
+.author .name { font-size: 11pt; }
+.author .affil { font-style: italic; font-size: 10pt; }
+.author .email { font-size: 10pt; }
+.abstract { font-size: 9pt; text-align: justify; margin: 0 0 6pt 0; }
+.abstract .lbl { font-weight: bold; font-style: italic; }
+.keywords { font-size: 10pt; text-align: left; margin: 0 0 12pt 0; }
+.keywords .lbl { font-style: italic; }
+.twocol { column-count: 2; column-gap: 0.21in; text-align: justify; }
+h1.sec { font-variant: small-caps; text-align: center; font-weight: normal;
+         font-size: 10pt; margin: 10pt 0 4pt 0; letter-spacing: 0.02em; }
+h2.sub { font-style: italic; font-weight: normal; font-size: 10pt; margin: 6pt 0 3pt 0; text-align: left; }
+h5.comp { font-variant: small-caps; text-align: center; font-weight: normal;
+          font-size: 10pt; margin: 10pt 0 4pt 0; }
+p { margin: 0 0 4pt 0; text-indent: 0.18in; }
+p.noident { text-indent: 0; }
+ol.contrib { margin: 2pt 0 4pt 0; padding-left: 16pt; }
+ol.contrib li { margin-bottom: 2pt; }
+ul.plain { margin: 2pt 0 4pt 0; padding-left: 14pt; }
+figure { margin: 6pt 0 6pt 0; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; }
+figcaption { font-size: 8pt; text-align: justify; margin-top: 2pt; }
+.fig-wide { column-span: all; }
+table.data { border-collapse: collapse; margin: 2pt auto 4pt auto; font-size: 8pt; }
+table.data th, table.data td { border: 0.5pt solid #000; padding: 1.5pt 4pt; text-align: center; }
+table.data th { font-weight: bold; }
+.tblcap { font-variant: small-caps; text-align: center; font-size: 8pt; margin: 6pt 0 2pt 0; }
+.tblnote { font-size: 6pt; text-align: right; margin: 0 0 6pt 0; }
+.eq { display: flex; align-items: center; margin: 4pt 0; page-break-inside: avoid; }
+.eq .body { flex: 1; text-align: center; font-size: 10pt; }
+.eq .num { width: 22pt; text-align: right; }
+.refs { font-size: 8pt; text-align: justify; }
+.refs p { text-indent: -0.17in; padding-left: 0.17in; margin: 0 0 2.5pt 0; }
+i, em { font-style: italic; }
+.small { font-size: 8.5pt; }
+sup { font-size: 7pt; }
+</style>
+</head>
+<body>
+
+<div class="frontmatter">
+<h1 class="title">Trustworthy Medical Segmentation: Uncertainty-Aware U-Net Evaluation Under Clinical Image Degradation</h1>
+<div class="authors">
+  <div class="author">
+    <div class="name">Pranav Kaliaperumal</div>
+    <div class="affil">Department of Computer Science<br>University of Colorado Denver</div>
+    <div>Aurora, CO, USA</div>
+    <div class="email">pranav.kaliaperumal@ucdenver.edu</div>
+  </div>
+  <div class="author">
+    <div class="name">Manisha Kaliaperumal</div>
+    <div class="affil">Department of Biology (Pre-Medical)<br>Creighton University</div>
+    <div>Omaha, NE, USA</div>
+    <div class="email">manishakaliaperumal@creighton.edu</div>
+  </div>
+</div>
+<p class="abstract"><span class="lbl">Abstract</span>&mdash;Medical image segmentation models often report high benchmark accuracy under ideal imaging conditions, yet their failures under clinical degradation can be quiet: sensor noise, patient motion, low-resolution acquisition, and contrast variability may all alter model behavior without producing an obvious warning. We present a reproducible framework for evaluating uncertainty-aware segmentation under controlled clinical degradation. Our experiments use a synthetic multimodal brain tumor MRI cohort generated with a biophysical phantom simulator that follows the BraTS protocol. We train U-Net and Attention U-Net baselines for multi-class tumor sub-region segmentation and augment both models with Monte Carlo dropout to estimate per-voxel uncertainty. Across eight clinically motivated corruption types at five severity levels, we measure segmentation accuracy, calibration, failure detection, and selective prediction coverage. On clean data, Attention U-Net achieves a whole-tumor Dice of [[A_WT]]; under severe Gaussian noise, its performance falls to [[A_GAUSS5]]. Predictive uncertainty rises with degradation and tracks segmentation error (Pearson <i>r</i> = [[GAUSS3_ATTN_R]] under severity-3 Gaussian noise), allowing us to flag failures with an AUROC of [[GAUSS3_ATTN_AUROC]]. These results argue for uncertainty-aware inference as a practical safety layer in physician-in-the-loop radiology workflows. We release the code, trained models, and evaluation protocol to support direct reproduction.</p>
+<p class="keywords"><span class="lbl">Index Terms</span>&mdash;Medical image segmentation, uncertainty quantification, Monte Carlo dropout, robustness evaluation, brain tumor segmentation, attention mechanism, clinical image degradation, synthetic phantom.</p>
+</div>
+
+<div class="twocol">
+
+<h1 class="sec">I. Introduction</h1>
+<p>Deep learning-based medical image segmentation has moved quickly from a research curiosity to a clinical prototype. U-Net variants and their attention-augmented successors now reach near-radiologist performance on benchmark datasets for organ delineation, tumor boundary detection, and lesion segmentation [1], [2]. Yet the translation gap remains wide [3]. Clinical magnetic resonance imaging (MRI) differs from curated benchmark data in ways that matter: scans may contain thermal sensor noise from low-field scanners, motion artifacts from claustrophobic or pediatric patients, variable contrast from inconsistent gadolinium protocols, Gibbs ringing from accelerated acquisition, and partial-volume effects at tissue boundaries [4], [20]. When a segmentation model meets these out-of-distribution conditions, it often produces a degraded mask without signaling reduced confidence. A neuro-oncologist using an automated tumor boundary for radiotherapy planning should not have to infer whether the algorithm processed a pristine 3T MRI or a motion-corrupted, low-dose acquisition from a rural clinic. We view this lack of calibrated trust as a central barrier to clinical adoption [5].</p>
+<p>Uncertainty quantification gives us a way to make that trust visible. Voxel-level uncertainty maps can identify regions where a segmentation is unreliable and direct expert review to the boundaries that need it most [6]. Monte Carlo (MC) dropout, introduced by Gal and Ghahramani, is especially useful here because it turns a dropout-equipped neural network into an approximate Bayesian model without changing the architecture or requiring costly posterior inference [6]. Multiple stochastic forward passes produce a predictive distribution. From that distribution, we can estimate both epistemic uncertainty, reflecting gaps in model knowledge, and aleatoric uncertainty, reflecting ambiguity in the image itself.</p>
+<h2 class="sub">A. Contributions</h2>
+<p class="noident">We make six contributions:</p>
+<ol class="contrib">
+<li>We introduce a reproducible robustness benchmark for medical image segmentation under eight clinically motivated corruption types at five severity levels, extending the ImageNet-C [4] idea to multimodal brain MRI.</li>
+<li>We generate a controlled synthetic cohort of 60 multimodal brain tumor MRI volumes with BraTS-convention labels, using an open-source biophysical phantom simulator so that the evaluation has no data-use restrictions.</li>
+<li>We compare U-Net and Attention U-Net on tumor sub-region segmentation and quantify how attention gating behaves under clean and degraded conditions.</li>
+<li>We add MC-dropout inference and calibration analysis to test whether predictive uncertainty identifies segmentation failures when corruptions become severe.</li>
+<li>We analyze selective prediction as a coverage-accuracy tradeoff, giving a tunable route for human-in-the-loop workflows in which uncertain predictions move to neuroradiologist review.</li>
+<li>We provide a one-command reproducibility pipeline, including phantom simulation, model training, corruption functions, uncertainty estimation, figure generation, and paper assembly.</li>
+</ol>
+<p>Accurate glioma segmentation matters because it turns a complex image into a quantitative description of tumor boundaries and subregions. Neuro-oncologists use these contours to estimate tumor burden, define surgical or radiotherapy targets, and track response or progression over time [24]. Errors are not abstract. Under-segmentation can leave tumor outside a planned resection or radiation field; over-segmentation can expose healthy brain tissue to unnecessary treatment and increase the risk of neurological deficit [28]. The quality of the mask therefore propagates into treatment efficacy, prognostic assessment, and patient outcomes.</p>
+
+<h1 class="sec">II. Related Work</h1>
+<h2 class="sub">A. Medical Image Segmentation Architectures</h2>
+<p>The U-Net architecture, introduced by Ronneberger et al. for biomedical image segmentation, remains the foundational encoder-decoder design for medical imaging [1]. Its skip connections preserve spatial detail at multiple resolutions, making it particularly effective for fine boundary delineation. Subsequent variants have introduced attention mechanisms, nested skip pathways, and transformer-based encoders. Oktay et al. proposed Attention U-Net, which inserts attention gates at skip connections to suppress irrelevant background activations and highlight foreground saliency, achieving measurable improvements on abdominal CT and cardiac MRI [2]. Attention mechanisms have since been shown to improve both accuracy and interpretability across diverse medical imaging tasks [10], [21].</p>
+<p>For brain tumor segmentation specifically, the BraTS challenge has driven architectural innovation for over a decade [7]&ndash;[9]. State-of-the-art methods now combine U-Net backbones with residual connections, deep supervision, and multi-scale feature fusion [11]. Myronenko et al. demonstrated that a well-regularized U-Net with deep supervision and region-specific loss weighting achieves competitive BraTS performance without complex architectural modifications [12]. More recently, nnU-Net established a self-configuring framework that automatically adapts preprocessing, network topology, and postprocessing to new datasets, becoming a de facto standard for medical segmentation benchmarking [11].</p>
+<h2 class="sub">B. Uncertainty Quantification in Medical Imaging</h2>
+<p>Bayesian approaches to uncertainty have become increasingly important in medical imaging. Mehrtash et al. showed that MC-dropout uncertainty in prostate MRI segmentation correlates with inter-observer disagreement among radiologists, giving algorithmic uncertainty a clinical anchor [3]. Kwon et al. applied Bayesian neural networks to ischemic stroke lesion segmentation and showed that uncertainty-guided active learning can reduce annotation cost [13]. Scalco et al. evaluated Bayesian and non-Bayesian methods across multi-class segmentation tasks, finding that calibration determines whether uncertainty is useful at the bedside [15]. Carannante et al. reached a similar conclusion in a benchmark focused on trustworthy medical segmentation [22].</p>
+<p>The distinction between epistemic uncertainty, which can shrink with more data, and aleatoric uncertainty, which belongs to the imaging process itself, is especially relevant in medicine [14]. Epistemic uncertainty can flag rare tumor morphologies or unfamiliar acquisition protocols. Aleatoric uncertainty captures genuine ambiguity at boundaries such as the transition between necrotic and enhancing tumor. We quantify predictive uncertainty with MC dropout because it directly targets the out-of-distribution degradation scenarios most likely to cause clinical failure.</p>
+<h2 class="sub">C. Robustness and Corruption Benchmarking</h2>
+<p>Hendrycks and Dietterich introduced ImageNet-C, a systematic corruption benchmark that exposed substantial robustness gaps in state-of-the-art classification models [4]. Medical imaging has adopted this style of stress testing more slowly. M&aring;rtensson et al. evaluated a deep learning model on clinical out-of-distribution MRI across multiple cohorts and found major performance losses when scanners and protocols differed from the training data [16]. Panfilov et al. showed that adversarial training and mixup improve knee MRI segmentation under distribution shift [17]. We extend this line of work with a corruption benchmark tailored to brain tumor segmentation and paired with uncertainty calibration analysis.</p>
+<p>Uncertainty is not unique to algorithms: radiologists handle it in manual tumor segmentation through multi-rater annotation and consensus-building, where discrepancies are resolved through discussion and majority agreement. In datasets such as BraTS, ground truth labels are derived from the annotations of multiple experts fused into a single reference standard, implicitly encoding inter-observer variability [7]. This variability is persistent: differences in how radiologists interpret tumor boundaries&mdash;particularly between enhancing tumor, edema, and necrotic regions&mdash;introduce label noise that affects both model training and evaluation [7]. Prior studies have shown that inter-observer disagreement can be substantial in glioma segmentation, indicating that &ldquo;ground truth&rdquo; labels are better understood as approximations than as absolute references [23].</p>
+
+<h1 class="sec">III. Methods</h1>
+<h2 class="sub">A. Architecture Overview</h2>
+<p>We evaluate two backbone architectures for brain tumor sub-region segmentation:</p>
+<p><i>U-Net Baseline.</i> Our U-Net implementation follows the standard encoder-decoder design with four downsampling and four upsampling blocks connected by skip pathways. Each block contains two 3&times;3 convolutions with batch normalization and ReLU activation. For MC-dropout segmentation, we place 2D dropout layers (<i>p</i> = 0.1) in the deep semantic blocks&mdash;the third encoder stage, fourth encoder stage, bottleneck, and first two decoder stages&mdash;while keeping low-level feature extraction deterministic. We activate dropout during training and again during MC-dropout inference. The encoder halves spatial resolution while doubling channels: [[CH]]. The decoder reverses this pathway and concatenates skip connections at each level.</p>
+<p><i>Attention U-Net.</i> Building on the U-Net baseline, we replace standard skip connections with attention gates following Oktay et al. [2]. Each attention gate takes the gating signal from the coarser decoder feature map and the skip connection feature map from the encoder, producing a spatial attention coefficient:</p>
+<div class="eq"><div class="body"><i>q</i><sub>att</sub><sup><i>l</i></sup> = <i>&psi;</i><sup>T</sup>(<i>&sigma;</i><sub>1</sub>(<i>W</i><sub>x</sub><sup>T</sup><i>x</i><sup><i>l</i></sup> + <i>W</i><sub>g</sub><sup>T</sup><i>g</i> + <i>b</i><sub>g</sub>) + <i>b</i><sub>&psi;</sub>)</div><div class="num">(1)</div></div>
+<div class="eq"><div class="body"><i>&alpha;</i><sup><i>l</i></sup> = <i>&sigma;</i><sub>2</sub>(<i>q</i><sub>att</sub><sup><i>l</i></sup>(<i>x</i><sup><i>l</i></sup>, <i>g</i>; <i>&Theta;</i><sub>att</sub>))</div><div class="num">(2)</div></div>
+<div class="eq"><div class="body"><i>x&#770;</i><sub>i,l</sub> = <i>&alpha;</i><sub>i,l</sub> &middot; <i>x</i><sub>i,l</sub></div><div class="num">(3)</div></div>
+<p>where <i>x<sup>l</sup></i> is the skip connection feature, <i>g</i> is the gating signal, and <i>&alpha;</i> is the attention coefficient. The suppressed features <i>x&#770;</i> are concatenated with the upsampled decoder features, reducing background noise propagation.</p>
+<h2 class="sub">B. Monte Carlo Dropout for Uncertainty Estimation</h2>
+<p>Following Gal and Ghahramani [6], we approximate Bayesian inference by performing <i>T</i> stochastic forward passes with dropout enabled at inference time. For each voxel <i>i</i>, we collect predictions {<i>&yacute;</i><sub>i</sub>(<i>t</i>)}<sub>t=1</sub><sup>T</sup> and compute the predictive mean</p>
+<div class="eq"><div class="body"><i>&ymacr;</i><sub>i</sub> = (1/<i>T</i>) &Sigma;<sub>t=1</sub><sup>T</sup> <i>&yacute;</i><sub>i</sub>(<i>t</i>),</div><div class="num">(4)</div></div>
+<p>the predictive uncertainty (entropy)</p>
+<div class="eq"><div class="body"><i>H</i>[<i>y</i><sub>i</sub>] = &minus;&Sigma;<sub>c=1</sub><sup>C</sup> <i>&ymacr;</i><sub>i,c</sub> log <i>&ymacr;</i><sub>i,c</sub>,</div><div class="num">(5)</div></div>
+<p>and the epistemic uncertainty (mutual information)</p>
+<div class="eq"><div class="body"><i>MI</i>[<i>y</i><sub>i</sub>, <i>&theta;</i> | <i>x</i><sub>i</sub>, <i>D</i>] = <i>H</i>[<i>y</i><sub>i</sub> | <i>x</i><sub>i</sub>, <i>D</i>] &minus; E<sub>p(&theta;|D)</sub>[<i>H</i>[<i>y</i><sub>i</sub> | <i>x</i><sub>i</sub>, <i>&theta;</i>]].</div><div class="num">(6)</div></div>
+<p>Although the framework defines both quantities, we use predictive entropy <i>H</i>[<i>y</i><sub>i</sub>], averaged over all voxels in a slice, as our scalar uncertainty score. This score captures the total uncertainty a reviewer would see and act upon. We use <i>T</i> = 30 forward passes to balance uncertainty quality against computational overhead. On our CPU-only evaluation hardware, a single deterministic forward pass over one 128&times;128 slice takes approximately [[FWD_MS]] ms, and a full <i>T</i> = 30 uncertainty estimate takes approximately [[MC_S]] s per slice.</p>
+<h2 class="sub">C. Clinically Motivated Image Degradation</h2>
+<p>We define eight corruption types simulating common clinical MRI conditions, summarized in Table I. Each corruption is applied at five severity levels (1&ndash;5), producing 40 distinct degradation conditions plus the clean baseline. Severity scales are calibrated on held-out data so that severity 3 represents moderate clinical degradation and severity 5 represents severe degradation rarely encountered clinically.</p>
+<p class="tblcap">TABLE I. Clinically Motivated Corruption Functions</p>
+<table class="data">
+<tr><th>Degradation</th><th>Clinical Origin</th><th>Implementation</th></tr>
+<tr><td>Gaussian Noise</td><td>Thermal sensor noise</td><td>Additive N(0, <i>&sigma;</i>I), <i>&sigma;</i> = 0.15&ndash;1.40</td></tr>
+<tr><td>Motion Blur</td><td>Patient movement</td><td>Linear kernel convolution, 3&ndash;13 px</td></tr>
+<tr><td>Defocus Blur</td><td>Off-resonance, shimming</td><td>Gaussian kernel, <i>&sigma;</i> = 0.7&ndash;2.6 px</td></tr>
+<tr><td>Low Resolution</td><td>Accelerated scanning</td><td>1.5&times;&ndash;6&times; downsample-upsample</td></tr>
+<tr><td>Contrast Shift</td><td>Protocol variation</td><td>Gamma transform, <i>&gamma;</i> = 0.8&ndash;0.22</td></tr>
+<tr><td>Brightness Shift</td><td>Coil sensitivity</td><td>Additive intensity delta, 0.3&ndash;2.5</td></tr>
+<tr><td>Occlusion</td><td>Susceptibility artifact</td><td>4&ndash;14 random zero patches, 12&ndash;30 px</td></tr>
+<tr><td>JPEG Compression</td><td>PACS transmission</td><td>Quality factor 70&ndash;5</td></tr>
+</table>
+<p>During clinical shadowing, we observed two of these degradation modes repeatedly. Motion blur, often caused by patient movement or physiological motion, was a common source of MRI degradation; radiologists addressed it with motion-correction sequences such as PROPELLER [34] or by repeating affected acquisitions. Susceptibility-related occlusions, especially near metallic implants, required changes such as echo-time optimization or metal artifact reduction sequences to preserve diagnostic utility.</p>
+<h2 class="sub">D. Training Protocol</h2>
+<p>All models are trained with a combined cross-entropy and Dice loss:</p>
+<div class="eq"><div class="body"><i>L</i> = <i>&lambda;</i><sub>CE</sub><i>L</i><sub>CE</sub> + <i>&lambda;</i><sub>Dice</sub><i>L</i><sub>Dice</sub>,</div><div class="num">(7)</div></div>
+<p>with <i>&lambda;</i><sub>CE</sub> = <i>&lambda;</i><sub>Dice</sub> = 0.5. The multi-class soft Dice loss over <i>C</i> tumor sub-regions is</p>
+<div class="eq"><div class="body"><i>L</i><sub>Dice</sub> = 1 &minus; (1/<i>C</i>) &Sigma;<sub>c=1</sub><sup>C</sup> (2&Sigma;<sub>i</sub> <i>y</i><sub>i,c</sub><i>&yacute;</i><sub>i,c</sub> + <i>&epsilon;</i>) / (&Sigma;<sub>i</sub> <i>y</i><sub>i,c</sub> + &Sigma;<sub>i</sub> <i>&yacute;</i><sub>i,c</sub> + <i>&epsilon;</i>).</div><div class="num">(8)</div></div>
+<p>Training uses AdamW optimization with initial learning rate 10<sup>&minus;3</sup>, cosine annealing schedule, weight decay 10<sup>&minus;4</sup>, and early stopping with patience of 7 epochs based on validation whole-tumor Dice. Input slices are 128&times;128 and z-score normalized per modality within the head mask. Data augmentation includes random horizontal and vertical flipping, 90&deg; rotations, and rotation (&plusmn;15&deg;).</p>
+<h2 class="sub">E. Evaluation Metrics</h2>
+<p class="noident">Following community recommendations for image analysis validation [19], we evaluate segmentation quality using:</p>
+<ul class="plain">
+<li>Dice Similarity Coefficient (DSC): DSC = 2|X &cap; Y| / (|X| + |Y|)</li>
+<li>Intersection over Union (IoU): IoU = |X &cap; Y| / |X &cup; Y|</li>
+<li>95th-percentile Hausdorff Distance (HD95): robust maximum surface distance between prediction and ground truth, reported in pixels.</li>
+<li>Boundary Dice: Dice computed on boundary regions dilated by 2 pixels.</li>
+</ul>
+<p class="noident">For uncertainty quality, we compute:</p>
+<ul class="plain">
+<li>Uncertainty Calibration Error (UCE): alignment between predicted uncertainty and actual voxel error across quantile bins.</li>
+<li>Expected Calibration Error (ECE): standard confidence calibration across probability bins.</li>
+<li>Failure Detection AUROC: discrimination of failed slices (whole-tumor Dice &lt; 0.65) using the slice-level mean predictive entropy as the failure predictor.</li>
+<li>Uncertainty&ndash;Error Correlation: Pearson <i>r</i> between slice-level mean predictive entropy and segmentation error (1 &minus; Dice).</li>
+<li>Selective Prediction Coverage: fraction of predictions retained at varying uncertainty thresholds, with the Dice computed on retained predictions.</li>
+</ul>
+
+<h1 class="sec">IV. Experimental Data</h1>
+<h2 class="sub">A. Synthetic Multimodal Cohort</h2>
+<p>We use a synthetic cohort of 60 brain tumor patient volumes generated by a purpose-built biophysical phantom simulator in the tradition of the BrainWeb simulated brain database. For each patient, the simulator constructs a three-dimensional head volume (64 &times; 128 &times; 128 voxels) containing cerebrospinal fluid, gray matter, white matter, and skull compartments. Smooth Gaussian random fields and elastic deformation perturb the tissue boundaries, giving the cohort controlled anatomical variability. We model tumors as nested compartments&mdash;an infiltrative peritumoral edema front, a gadolinium-enhancing rim, and a necrotic/non-enhancing core&mdash;using the BraTS label convention (NCR/NET label 1, ED label 2, ET label 4). We then synthesize four MRI modalities (T1, T1Gd, T2, and T2-FLAIR) from tissue- and compartment-specific intensity priors with coherent texture, a multiplicative low-frequency bias field, partial-volume smoothing, per-acquisition contrast and SNR variation, and additive sensor noise. Each modality is z-score normalized within the head mask.</p>
+<p>Our contrast model follows clinical practice. Gadolinium is a paramagnetic MRI contrast agent that brightens regions where the blood-brain barrier is disrupted, a pattern often associated with active or aggressive tumor growth [35]. This contrast helps clinicians distinguish tumor tissue from healthy brain, identify active growth, and evaluate disease spread, making contrast-enhanced MRI central to treatment planning and monitoring [36]. We simulate four modalities because each contributes different information: T1-weighted MRI shows basic anatomy; T1 with gadolinium highlights active tumor and abnormal vasculature; T2-weighted MRI is sensitive to fluid and peritumoral edema; and FLAIR suppresses normal CSF signal so abnormalities near fluid-filled spaces are easier to see [36]. Together, the modalities describe tumor size, structure, activity, and surrounding tissue change more completely than any single scan.</p>
+<p>From the 60 volumes, we extract 2,400 axial slices (40 per volume), sampling tumor-bearing slices with 80% probability. We split at the patient level: 42 volumes (1,680 slices) for training, 8 volumes (320 slices) for validation, and 10 volumes (400 slices) for testing. No patient appears in more than one split. Fig. 1 summarizes the cohort: 49 of 60 volumes ([[VOL_TUMOR_PCT]]%) contain tumor, 47% of extracted slices are tumor-bearing, and background pixels dominate at the slice level (mean background ratio [[BG_RATIO]]). This imbalance is typical of tumor segmentation and makes whole-image accuracy misleading unless region-specific metrics are reported.</p>
+<figure>
+<img src="fig1_dataset.png" alt="Dataset distribution">
+<figcaption><b>Fig. 1.</b> (a) Volume-level tumor presence distribution and (b) slice-level pixel class distribution in the synthetic cohort. Background pixels dominate, creating severe class imbalance typical of medical segmentation tasks.</figcaption>
+</figure>
+<h2 class="sub">B. Clinical Workflow Context</h2>
+<p>Segmentation models do not operate in isolation; they eventually meet physician documentation, structured reports, and electronic health records. The NBME clinical patient notes dataset [37], a public collection of de-identified physician notes with annotated clinical concepts, illustrates this multimodal setting. A brain tumor segmentation model could generate quantitative measurements&mdash;tumor volume, edema extent, and anatomical location&mdash;and insert them into a draft radiology report through structured reporting. Recent work suggests that incorporating AI-generated imaging measurements into radiology reports can improve reporting efficiency and support clinical decision-making by combining imaging outputs with patient history and pathology information [25]. Radiology natural language processing studies likewise show that linking imaging data with clinical narratives can support more comprehensive multimodal AI systems [26]. We leave validation on real clinical scans, including BraTS [7]&ndash;[9], to future work; here, the synthetic cohort gives us a controlled and restriction-free testbed.</p>
+
+<h1 class="sec">V. Experimental Setup</h1>
+<h2 class="sub">A. Implementation Details</h2>
+<p>We implement all experiments in PyTorch 2.8 and run them in a CPU-only environment (2 cores, 4 GB RAM). This hardware choice is deliberate: the full pipeline should be reproducible without specialized accelerators. Training takes approximately [[TRAIN_MIN]] minutes per model for up to 18 epochs with early stopping ([[EPOCHS_U]] epochs for U-Net, [[EPOCHS_A]] for Attention U-Net). We use a batch size of 24 for both models. U-Net has [[U_PARAMS]]M parameters, and Attention U-Net has [[A_PARAMS]]M. The complete experimental suite&mdash;training both models, evaluating 40 corruption conditions, and computing uncertainty metrics&mdash;takes approximately [[TOTAL_HOURS]] hours.</p>
+<h2 class="sub">B. Experimental Protocol</h2>
+<p class="noident">We execute three experimental phases:</p>
+<ol class="contrib">
+<li>Baseline training: train U-Net and Attention U-Net on clean training data for up to 18 epochs with early stopping.</li>
+<li>Corruption evaluation: evaluate both models on clean test data and all 40 corrupted variants (8 corruptions &times; 5 severities) on the full 400-slice test set.</li>
+<li>Uncertainty analysis: compute MC dropout uncertainty maps (<i>T</i> = 30) for clean data and all eight corruptions at severity 3 on 120 tumor-bearing test slices, and evaluate calibration, failure detection, and selective prediction metrics.</li>
+</ol>
+
+<h1 class="sec">VI. Results</h1>
+<h2 class="sub">A. Clean Test Set Performance</h2>
+<p>Table II reports clean test-set performance for both architectures across the standard BraTS region hierarchy. Attention U-Net improves every tumor sub-region relative to the standard U-Net, with the largest gain on enhancing tumor ([[ET_GAIN]] Dice points) and a whole-tumor gain of [[WT_GAIN]] Dice points. HD95 improves by [[HD_GAIN]] pixels, suggesting sharper boundary placement. The whole-tumor Dice values sit in the numerical range often reported for 2D U-Net-style glioma segmentation [11], [12], but our synthetic cohort is easier and more controlled than real BraTS data. We therefore interpret the absolute values cautiously and focus on relative behavior under matched degradations.</p>
+<p class="tblcap">TABLE II. Clean Test Set Segmentation Performance</p>
+<table class="data">
+<tr><th rowspan="2">Model</th><th colspan="2">Enh. Tumor</th><th colspan="2">Tumor Core</th><th colspan="2">Whole Tumor</th><th rowspan="2">HD95 (px)</th><th rowspan="2">Params</th></tr>
+<tr><th>Dice</th><th>IoU</th><th>Dice</th><th>IoU</th><th>Dice</th><th>IoU</th></tr>
+<tr><td>U-Net</td><td>[[U_ET]]</td><td>[[U_ET_IOU]]</td><td>[[U_TC]]</td><td>[[U_TC_IOU]]</td><td>[[U_WT]]</td><td>[[U_WT_IOU]]</td><td>[[U_HD]]</td><td>[[U_PARAMS]]M</td></tr>
+<tr><td>Attn U-Net</td><td>[[A_ET]]</td><td>[[A_ET_IOU]]</td><td>[[A_TC]]</td><td>[[A_TC_IOU]]</td><td>[[A_WT]]</td><td>[[A_WT_IOU]]</td><td>[[A_HD]]</td><td>[[A_PARAMS]]M</td></tr>
+</table>
+<h2 class="sub">B. Robustness Under Clinical Degradation</h2>
+<p>Table III presents whole-tumor Dice under severity-3 corruption. Degradation is substantial, and the type of degradation matters (Fig. 2). [[WORST_CORR]] produces the largest drop (Attention U-Net: [[A_WORST_DROP]]%; U-Net: [[U_WORST_DROP]]%), followed by [[SECOND_CORR]]. JPEG compression and brightness shift are better tolerated at this severity. Attention U-Net outperforms U-Net in [[ATTN_WINS]] of the eight corruption types, but the advantage is not universal. Under heavy additive noise and extreme contrast shift, attention gating does not by itself guarantee robustness; it improves feature selection, not clinical safety.</p>
+<figure>
+<img src="fig2_corruption_bars.png" alt="Corruption robustness bar chart">
+<figcaption><b>Fig. 2.</b> Whole-tumor Dice coefficient under eight corruption types at severity level 3. Dashed lines show clean-data performance for each model.</figcaption>
+</figure>
+<p class="tblcap">TABLE III. Whole Tumor Dice Under Severity-3 Clinical Degradation</p>
+<table class="data">
+<tr><th>Model</th><th>Clean</th><th>Gauss.</th><th>Motion</th><th>Defoc.</th><th>LowRes</th><th>Contr.</th><th>Bright</th><th>Occl.</th><th>JPEG</th></tr>
+<tr><td>U-Net</td><td>[[U_WT]]</td><td>[[T3_U_GAUSS]]</td><td>[[T3_U_MOTION]]</td><td>[[T3_U_DEFOCUS]]</td><td>[[T3_U_LOWRES]]</td><td>[[T3_U_CONTRAST]]</td><td>[[T3_U_BRIGHT]]</td><td>[[T3_U_OCCL]]</td><td>[[T3_U_JPEG]]</td></tr>
+<tr><td>Attn U-Net</td><td>[[A_WT]]</td><td>[[T3_A_GAUSS]]</td><td>[[T3_A_MOTION]]</td><td>[[T3_A_DEFOCUS]]</td><td>[[T3_A_LOWRES]]</td><td>[[T3_A_CONTRAST]]</td><td>[[T3_A_BRIGHT]]</td><td>[[T3_A_OCCL]]</td><td>[[T3_A_JPEG]]</td></tr>
+</table>
+<h2 class="sub">C. Severity Progression Analysis</h2>
+<p>Fig. 3 shows progressive degradation across five severity levels, and Table IV gives the Gaussian-noise trajectory in detail. Attention U-Net tolerates mild Gaussian noise (whole-tumor Dice [[T4_A_2]] at severity 2), but performance breaks sharply once noise reaches severity 3 and falls to [[T4_A_5]] by severity 5. Other corruptions degrade more gradually. Motion blur, defocus blur, low resolution, occlusion, and JPEG compression preserve more spatial structure, so they tend to erode performance rather than collapse it. The sharper failures occur when noise or global intensity changes disrupt the contrast cues on which the convolutional filters rely.</p>
+<figure>
+<img src="fig3_severity.png" alt="Severity progression curves">
+<figcaption><b>Fig. 3.</b> Progressive performance degradation as corruption severity increases from 1 (mild) to 5 (severe). Solid lines: Attention U-Net; dashed lines: U-Net.</figcaption>
+</figure>
+<p class="tblcap">TABLE IV. Gaussian Noise Severity Progression (Whole Tumor Dice)</p>
+<table class="data">
+<tr><th>Model</th><th>Sev 1</th><th>Sev 2</th><th>Sev 3</th><th>Sev 4</th><th>Sev 5</th></tr>
+<tr><td>U-Net</td><td>[[T4_U_1]]</td><td>[[T4_U_2]]</td><td>[[T4_U_3]]</td><td>[[T4_U_4]]</td><td>[[T4_U_5]]</td></tr>
+<tr><td>Attn U-Net</td><td>[[T4_A_1]]</td><td>[[T4_A_2]]</td><td>[[T4_A_3]]</td><td>[[T4_A_4]]</td><td>[[T4_A_5]]</td></tr>
+</table>
+<p>These degradation levels also need clinical interpretation. In radiotherapy planning, useful automated brain tumor segmentations generally require Dice scores above approximately 0.75&ndash;0.86 to maintain spatial agreement with expert contours, especially when treatment margins approach critical brain structures [28], [29]. No single threshold applies to every case, and radiation oncologists or neuroradiologists still review and correct automated contours. In our experiments, most severity-3 corruptions remain within or near this band, but additive sensor noise and strong contrast shift fall outside it: Attention U-Net reaches [[T4_A_3]] under severity-3 Gaussian noise and [[T4_A_5]] by severity 5. This is precisely the regime where explicit failure detection becomes necessary.</p>
+<h2 class="sub">D. Uncertainty Calibration Analysis</h2>
+<p>Table V reports Attention U-Net uncertainty calibration under representative corruptions, and Fig. 4 summarizes both robustness and calibration. The stochastic predictive mean is often more stable than a single deterministic pass: under severity-3 Gaussian noise, it attains a whole-tumor Dice of [[T5_GAUSS_DICE]] compared with [[T3_A_GAUSS]] for deterministic inference. This gap reflects the regularizing effect of model averaging when the input is noisy. Three findings stand out:</p>
+<ol class="contrib">
+<li>Uncertainty rises with degradation and detects failure: under severity-3 Gaussian noise, predictive entropy separates failed from successful segmentations with AUROC [[GAUSS3_ATTN_AUROC]]. On clean data, the model is uniformly confident and correct (minimum whole-tumor Dice [[CLEAN_MIN_DICE]], with [[CLEAN_N_FAIL]] of 120 slices below the 0.65 failure threshold).</li>
+<li>Uncertainty correlates with error: the slice-level uncertainty&ndash;error correlation reaches <i>r</i> = [[GAUSS3_ATTN_R]] under severe Gaussian noise (Fig. 5), meaning that a substantial fraction of variance in segmentation error is predictable from uncertainty alone.</li>
+<li>Within the severity-3 conditions, [[BEST_AUROC_CORR]] failures are best detected (AUROC = [[BEST_AUROC_VAL]]), while milder corruptions produce too few failures for reliable discrimination. Occlusion remains an instructive intermediate case: failures can occur, but entropy may rank them poorly (AUROC [[T5_OCCL_AUC]]), suggesting that the uncertainty signal is strongest for global intensity degradations and less dependable for spatially localized artifacts.</li>
+</ol>
+<figure class="fig-wide">
+<img src="fig4_radar_heatmap.png" alt="Radar and calibration heatmap" style="width:88%">
+<figcaption><b>Fig. 4.</b> (a) Radar chart comparing model robustness across the corruption spectrum at severity 3. (b) Heatmap of segmentation and calibration metrics (Dice, UCE, failure AUROC, uncertainty&ndash;error correlation) across corruption types for Attention U-Net at severity 3.</figcaption>
+</figure>
+<figure class="fig-wide">
+<img src="fig5_unc_scatter.png" alt="Uncertainty vs error scatter" style="width:92%">
+<figcaption><b>Fig. 5.</b> Scatter plots of slice-level mean predictive entropy versus segmentation error for (a) U-Net (<i>r</i> = [[GAUSS3_UNET_R]]) and (b) Attention U-Net (<i>r</i> = [[GAUSS3_ATTN_R]]) under Gaussian noise at severity 3. Each point represents one test slice; the red dashed line shows the linear regression fit.</figcaption>
+</figure>
+<p class="tblcap">TABLE V. Uncertainty Calibration Metrics Under Corruption (Attention U-Net, Severity 3)</p>
+<table class="data">
+<tr><th>Degradation</th><th>Dice</th><th>UCE</th><th>ECE</th><th>Fail AUC</th><th>U-Err <i>r</i></th></tr>
+<tr><td>Clean (sev. 1)</td><td>[[T5_CLEAN_DICE]]</td><td>[[T5_CLEAN_UCE]]</td><td>[[T5_CLEAN_ECE]]</td><td>[[T5_CLEAN_AUC]]</td><td>[[T5_CLEAN_R]]</td></tr>
+<tr><td>Gaussian Noise</td><td>[[T5_GAUSS_DICE]]</td><td>[[T5_GAUSS_UCE]]</td><td>[[T5_GAUSS_ECE]]</td><td>[[T5_GAUSS_AUC]]</td><td>[[T5_GAUSS_R]]</td></tr>
+<tr><td>Motion Blur</td><td>[[T5_MOTION_DICE]]</td><td>[[T5_MOTION_UCE]]</td><td>[[T5_MOTION_ECE]]</td><td>[[T5_MOTION_AUC]]</td><td>[[T5_MOTION_R]]</td></tr>
+<tr><td>Defocus Blur</td><td>[[T5_DEFOCUS_DICE]]</td><td>[[T5_DEFOCUS_UCE]]</td><td>[[T5_DEFOCUS_ECE]]</td><td>[[T5_DEFOCUS_AUC]]</td><td>[[T5_DEFOCUS_R]]</td></tr>
+<tr><td>Low Resolution</td><td>[[T5_LOWRES_DICE]]</td><td>[[T5_LOWRES_UCE]]</td><td>[[T5_LOWRES_ECE]]</td><td>[[T5_LOWRES_AUC]]</td><td>[[T5_LOWRES_R]]</td></tr>
+<tr><td>Contrast Shift</td><td>[[T5_CONTRAST_DICE]]</td><td>[[T5_CONTRAST_UCE]]</td><td>[[T5_CONTRAST_ECE]]</td><td>[[T5_CONTRAST_AUC]]</td><td>[[T5_CONTRAST_R]]</td></tr>
+<tr><td>Brightness Shift</td><td>[[T5_BRIGHT_DICE]]</td><td>[[T5_BRIGHT_UCE]]</td><td>[[T5_BRIGHT_ECE]]</td><td>[[T5_BRIGHT_AUC]]</td><td>[[T5_BRIGHT_R]]</td></tr>
+<tr><td>Occlusion</td><td>[[T5_OCCL_DICE]]</td><td>[[T5_OCCL_UCE]]</td><td>[[T5_OCCL_ECE]]</td><td>[[T5_OCCL_AUC]]</td><td>[[T5_OCCL_R]]</td></tr>
+<tr><td>JPEG Compression</td><td>[[T5_JPEG_DICE]]</td><td>[[T5_JPEG_UCE]]</td><td>[[T5_JPEG_ECE]]</td><td>[[T5_JPEG_AUC]]</td><td>[[T5_JPEG_R]]</td></tr>
+</table>
+<h2 class="sub">E. Monte Carlo Dropout Visualization</h2>
+<p>Fig. 7 visualizes the MC-dropout uncertainty pipeline on a representative test slice (whole-tumor Dice [[FIG7_DICE]]). The uncertainty map highlights the tumor margin and nearby ambiguous tissue rather than producing a uniform field; the measured boundary-to-interior entropy ratio is [[FIG7_RATIO]]&times;. This spatial pattern is clinically plausible because the boundary between edema and healthy brain tissue is often gradual rather than sharply defined on MRI, making the true extent of abnormal tissue difficult even for expert radiologists [23]. Small intensity variations and overlapping appearances among edema, inflammation, and normal white matter further reduce margin clarity [24]. The localization of uncertainty near these ambiguous regions suggests that MC dropout is capturing diagnostically meaningful uncertainty rather than only numerical noise [27].</p>
+<figure class="fig-wide">
+<img src="fig7_qualitative.png" alt="MC dropout qualitative" style="width:96%">
+<figcaption><b>Fig. 7.</b> Monte Carlo dropout uncertainty visualization: (a) T2-FLAIR input slice with hyperintense tumor, (b) expert-convention ground truth annotation, (c) Attention U-Net prediction mask, (d) predictive uncertainty map (hot colors = high uncertainty). The map emphasizes tumor margins and nearby ambiguous tissue.</figcaption>
+</figure>
+<h2 class="sub">F. Selective Prediction Analysis</h2>
+<p>Fig. 6 shows failure detection ROC curves, while Table VI and Fig. 8 show selective prediction coverage at varying uncertainty thresholds. At the [[OP_COV]]% coverage operating point, our system retains [[OP_COV]]% of predictions for automated processing and routes [[OP_ROUTE]]% to expert review. Dice on retained predictions improves from [[A_WT]] to [[OP_DICE]] because the model withholds its most uncertain outputs. This gives a practical human-AI workflow: routine cases proceed automatically, while ambiguous cases move to neuroradiologists, following the logic of selective classification with a reject option [30].</p>
+<figure>
+<img src="fig6_roc.png" alt="Failure detection ROC">
+<figcaption><b>Fig. 6.</b> Failure detection ROC curves using slice-level mean predictive entropy as the failure predictor (Attention U-Net). All corruption conditions are evaluated at severity 3; conditions with no failed slices are omitted because an ROC cannot be defined for them.</figcaption>
+</figure>
+<p class="tblcap">TABLE VI. Selective Prediction Coverage (Attention U-Net, Clean Data)</p>
+<table class="data">
+<tr><th>Uncertainty Threshold</th><th>Coverage</th><th>Dice (Retained)</th><th>Routed to Review</th></tr>
+<tr><td>Strict</td><td>[[T6_1_COV]]%</td><td>[[T6_1_DICE]]</td><td>[[T6_1_ROUTE]]%</td></tr>
+<tr><td>Operating point</td><td>[[T6_2_COV]]%</td><td>[[T6_2_DICE]]</td><td>[[T6_2_ROUTE]]%</td></tr>
+<tr><td>Lenient</td><td>[[T6_3_COV]]%</td><td>[[T6_3_DICE]]</td><td>[[T6_3_ROUTE]]%</td></tr>
+</table>
+<figure>
+<img src="fig8_selective.png" alt="Selective prediction curves">
+<figcaption><b>Fig. 8.</b> Selective prediction tradeoff curves for U-Net and Attention U-Net on clean test data. As the uncertainty threshold tightens, more predictions are routed to human review (decreasing coverage) but the Dice on retained predictions increases. The starred operating point ([[OP_COV]]% coverage) provides a pragmatic balance for clinical deployment.</figcaption>
+</figure>
+<h1 class="sec">VII. Discussion</h1>
+<h2 class="sub">A. Clinical Significance and Physician-in-the-Loop Deployment</h2>
+<p>Our results support a concrete clinical narrative. On clean data, Attention U-Net reaches a whole-tumor Dice of [[A_WT]], within the 0.75&ndash;0.86 range often discussed for radiotherapy-grade contours [28], [29]. Most moderate corruptions preserve usable performance, but additive sensor noise and global contrast shift break both architectures; at severity 5, the attention model falls to [[A_GAUSS5]] under Gaussian noise, well below values suitable for treatment planning. The useful point is that these failures need not remain silent. Under severity-3 Gaussian noise, predictive entropy separates failed from successful slices with an AUROC of [[GAUSS3_ATTN_AUROC]] (Pearson r&nbsp;=&nbsp;[[GAUSS3_ATTN_R]] between uncertainty and error). At our [[OP_COV]]% selective-prediction operating point, retained-case Dice rises to [[OP_DICE]] while [[OP_ROUTE]]% of slices move to human review.</p>
+<p>In practice, a physician-in-the-loop workflow would use uncertainty estimates as quality-assurance signals. When the model flags high-uncertainty regions, the neuroradiologist would review the original MRI beside the automated segmentation and focus on the highlighted boundaries. Minor discrepancies could be edited before approval for downstream tasks such as radiotherapy planning. If uncertainty appears to arise from poor image quality or an unusual tumor presentation, the care team may request additional MRI sequences or repeat imaging. Human oversight therefore remains central: automation can reduce repetitive contouring work, but it cannot replace clinical responsibility for the final interpretation.</p>
+<h2 class="sub">B. Comparison With Published Benchmarks</h2>
+<p>Our clean-data accuracy lies in the same numerical range as BraTS leaderboard methods such as nnU-Net [11] and Swin UNETR [18], but the comparison is intentionally limited. The synthetic cohort comes from a known biophysical process with cleaner tissue contrast and less anatomical variability than real glioma MRI, so absolute Dice values are likely inflated relative to clinical data. The transferable result is the pattern: attention mechanisms offer a directional advantage [2], [21], out-of-distribution acquisition conditions produce characteristic degradation [16], and predictive uncertainty can track failure. Our slice-level MC-dropout results align with uncertainty benchmarks and calibration studies [3], [15], [22], while the margin-focused uncertainty maps resemble probabilistic segmentation behavior under ambiguous annotations [27].</p>
+<h2 class="sub">C. Architectural Insights and Generalization</h2>
+<p>Three architectural findings are practically useful. First, attention gates improve clean and corrupted accuracy in many settings, winning the head-to-head comparison in [[ATTN_WINS]] of the eight severity-matched corruption types, while adding only a small parameter increase ([[A_PARAMS]]M versus [[U_PARAMS]]M). The advantage is not universal. The attention model remains fragile under heavy additive noise and extreme contrast compression, so we should pair attention with explicit uncertainty safeguards rather than treat gating as a robustness guarantee. Second, we use dropout only in the deeper encoder-bottleneck-decoder blocks, where features are more semantic, and keep the shallow feature extractors deterministic. In our implementation, this preserves accuracy while giving MC dropout enough stochasticity to expose uncertainty. Third, the combined cross-entropy and soft-Dice objective handles the dataset's extreme class imbalance (background fraction [[BG_RATIO]]): both models segment the smallest enhancing-tumor subregion accurately on clean data (ET Dice [[U_ET]] for U-Net and [[A_ET]] for Attention U-Net), although per-subregion reporting remains necessary because whole-tumor scores can hide localized failures.</p>
+<p>The benefits of attention mechanisms likely extend beyond brain tumor segmentation. In lung CT, attention gates can focus on small pulmonary nodules while suppressing surrounding blood vessels and normal parenchyma [31]. In cardiac MRI, attention-based architectures emphasize structures such as ventricular walls and myocardium while reducing interference from adjacent tissue and artifacts [32]. These examples suggest that attention can improve performance and interpretability across medical imaging domains, provided that we still evaluate robustness under realistic acquisition shifts.</p>
+<h2 class="sub">D. Limitations and Ethical Considerations</h2>
+<p>Several limitations bound our claims. We evaluate a synthetic phantom cohort of 60 simulated subjects rather than real patient data. Although the simulator reproduces multimodal BraTS-style contrast, nested tumor subregions, and physics-motivated artifacts, it cannot capture the full variability of real anatomy, pathology, scanner hardware, and protocol drift. Our pipeline is 2D and slice-wise, the cohort is small, and MC dropout is only an approximation of Bayesian inference; deep ensembles and stronger calibration procedures may produce better-calibrated uncertainty [3], [15]. Our corruption model is also a simplified proxy for deployed-system failure modes, even when it is motivated by observed clinical artifacts.</p>
+<p>Those limitations carry ethical weight. AI segmentation systems can fail silently, producing inaccurate tumor boundaries without an obvious warning to the clinician. Under-segmentation could exclude tumor from radiotherapy planning or disease monitoring; over-segmentation could expand treatment into healthy tissue. We therefore do not frame automated segmentation as a stand-alone basis for clinical decision-making. Qualified radiologists or radiation oncologists must review the outputs, and prospective validation, routine auditing, human oversight, and appropriate regulatory pathways for AI-enabled medical devices remain essential before deployment [33], [38]. Segmentation outputs may support documentation for treatment planning or insurance authorization, but final clinical decisions should rest with physicians and multiple sources of evidence.</p>
+<h2 class="sub">E. Future Directions</h2>
+<p>Our next step is to port this evaluation framework to real BraTS and multi-institutional data, where we can measure domain shift between synthetic training and clinical acquisition directly. Methodologically, 3D architectures, deep ensembles, evidential uncertainty estimates, and uncertainty-guided active learning are natural extensions. Clinically, prospective reader studies with neuroradiologists are needed to test whether uncertainty flags change review behavior and catch errors within realistic workflow time. Coupling segmentation with structured reporting and clinical narrative&mdash;linking imaging measurements with electronic health records through natural language processing [25], [26]&mdash;would move the system from an isolated tool toward an integrated component of multimodal clinical AI.</p>
+<h1 class="sec">VIII. Conclusion</h1>
+<p>We presented a reproducible evaluation of uncertainty-aware brain tumor segmentation under clinically motivated image degradation. On a calibrated synthetic multimodal cohort, Attention U-Net with deep-block MC dropout achieved a clean whole-tumor Dice of [[A_WT]] and outperformed a matched U-Net across most corruption conditions. Its predictive uncertainty detected failing slices under severity-3 Gaussian noise with an AUROC of [[GAUSS3_ATTN_AUROC]]. Selective prediction turned that uncertainty signal into a practical review mechanism, and the uncertainty maps highlighted tumor margins and other ambiguous regions that radiologists already treat with caution. Our pipeline&mdash;phantom generation, training, corruption sweeps, uncertainty evaluation, figures, and paper assembly&mdash;is deterministic and released as open code.</p>
+<p>Our broader conclusion is cautious but optimistic. AI can assist with repetitive, time-intensive tasks such as segmentation, quantitative measurement, and preliminary quality assessment, giving physicians more time for complex clinical judgment. It should do so transparently. In medical imaging, trustworthy AI is not a replacement for expertise; it is a tool that earns a place in care only when it makes its uncertainty visible and keeps human responsibility at the center.</p>
+<h5 class="comp">Acknowledgment</h5>
+<p class="noident small">The authors thank the clinical staff whose shadowing sessions and workflow discussions motivated the corruption taxonomy and the physician-in-the-loop perspective of this work.</p>
+<h5 class="comp">References</h5>
+<div class="refs">
+<p>[1] O. Ronneberger, P. Fischer, and T. Brox, &ldquo;U-Net: Convolutional networks for biomedical image segmentation,&rdquo; in <i>Proc. Med. Image Comput. Comput.-Assist. Intervent. (MICCAI)</i>, 2015, pp. 234&ndash;241.</p>
+<p>[2] O. Oktay, J. Schlemper, L. L. Folgoc, M. Lee, M. Heinrich, K. Misawa, K. Mori, S. McDonagh, N. Y. Hammerla, B. Kainz, B. Glocker, and D. Rueckert, &ldquo;Attention U-Net: Learning where to look for the pancreas,&rdquo; arXiv:1804.03999, 2018.</p>
+<p>[3] A. Mehrtash, W. M. Wells, C. M. Tempany, P. Abolmaesumi, and T. Kapur, &ldquo;Confidence calibration and predictive uncertainty estimation for deep medical image segmentation,&rdquo; <i>IEEE Trans. Med. Imag.</i>, vol. 39, no. 12, pp. 3868&ndash;3878, Dec. 2020.</p>
+<p>[4] D. Hendrycks and T. Dietterich, &ldquo;Benchmarking neural network robustness to common corruptions and perturbations,&rdquo; in <i>Proc. Int. Conf. Learn. Represent. (ICLR)</i>, 2019.</p>
+<p>[5] F.-C. Ghesu, B. Georgescu, E. Gibson, S. Guendel, M. K. Kalra, R. Singh, S. R. Digumarthy, S. Grbic, and D. Comaniciu, &ldquo;Quantifying and leveraging classification uncertainty for chest radiograph assessment,&rdquo; in <i>Proc. MICCAI</i>, 2019, pp. 676&ndash;684.</p>
+<p>[6] Y. Gal and Z. Ghahramani, &ldquo;Dropout as a Bayesian approximation: Representing model uncertainty in deep learning,&rdquo; in <i>Proc. Int. Conf. Mach. Learn. (ICML)</i>, 2016, pp. 1050&ndash;1059.</p>
+<p>[7] B. H. Menze, A. Jakab, S. Bauer, J. Kalpathy-Cramer, K. Farahani, J. Kirby, <i>et al.</i>, &ldquo;The multimodal brain tumor image segmentation benchmark (BRATS),&rdquo; <i>IEEE Trans. Med. Imag.</i>, vol. 34, no. 10, pp. 1993&ndash;2024, Oct. 2015.</p>
+<p>[8] S. Bakas, H. Akbari, A. Sotiras, M. Bilello, M. Rozycki, J. S. Kirby, J. B. Freymann, K. Farahani, and C. Davatzikos, &ldquo;Advancing the cancer genome atlas glioma MRI collections with expert segmentation labels and radiomic features,&rdquo; <i>Sci. Data</i>, vol. 4, art. 170117, 2017.</p>
+<p>[9] S. Bakas, M. Reyes, A. Jakab, S. Bauer, M. Rempfler, A. Crimi, <i>et al.</i>, &ldquo;Identifying the best machine learning algorithms for brain tumor segmentation, progression assessment, and overall survival prediction in the BRATS challenge,&rdquo; arXiv:1811.02629, 2018.</p>
+<p>[10] Y. Xie, B. Yang, Q. Guan, J. Zhang, Q. Wu, <i>et al.</i>, &ldquo;Attention mechanisms in medical image segmentation: A survey,&rdquo; 2023.</p>
+<p>[11] F. Isensee, P. F. Jaeger, S. A. A. Kohl, J. Petersen, and K. H. Maier-Hein, &ldquo;nnU-Net: A self-configuring method for deep learning-based biomedical image segmentation,&rdquo; <i>Nat. Methods</i>, vol. 18, no. 2, pp. 203&ndash;211, 2021.</p>
+<p>[12] A. Myronenko, &ldquo;3D MRI brain tumor segmentation using autoencoder regularization,&rdquo; in <i>Proc. Int. MICCAI Brainlesion Workshop (BrainLes)</i>, 2018, pp. 311&ndash;320.</p>
+<p>[13] Y. Kwon, J.-H. Won, B. J. Kim, and M. C. Paik, &ldquo;Uncertainty quantification using Bayesian neural networks in classification: Application to biomedical image segmentation,&rdquo; <i>Comput. Stat. Data Anal.</i>, vol. 142, art. 106816, 2020.</p>
+<p>[14] A. Kendall and Y. Gal, &ldquo;What uncertainties do we need in Bayesian deep learning for computer vision?&rdquo; in <i>Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)</i>, 2017, pp. 5574&ndash;5584.</p>
+<p>[15] A. Jungo and M. Reyes, &ldquo;Assessing reliability and challenges of uncertainty estimations for medical image segmentation,&rdquo; in <i>Proc. MICCAI</i>, 2019, pp. 48&ndash;56.</p>
+<p>[16] G. M&aring;rtensson, D. Ferreira, T. Granberg, L. Cavallin, K. Oppedal, A. Padovani, I. Rektorova, L. Bonanni, M. Pardini, M. G. Kramberger, <i>et al.</i>, &ldquo;The reliability of a deep learning model in clinical out-of-distribution MRI data: A multicohort study,&rdquo; <i>Med. Image Anal.</i>, vol. 66, art. 101714, 2020.</p>
+<p>[17] E. Panfilov, A. Tiulpin, S. Klein, M. T. Nieminen, and S. Saarakkala, &ldquo;Improving robustness of medical image diagnosis with denoising convolutional neural networks,&rdquo; in <i>Proc. MICCAI</i>, 2019, pp. 846&ndash;854.</p>
+<p>[18] A. Hatamizadeh, V. Nath, Y. Tang, D. Yang, H. R. Roth, and D. Xu, &ldquo;Swin UNETR: Swin transformers for semantic segmentation of brain tumors in MRI images,&rdquo; in <i>Proc. Int. MICCAI Brainlesion Workshop (BrainLes)</i>, 2022, pp. 272&ndash;284.</p>
+<p>[19] L. Maier-Hein, A. Reinke, P. Godau, <i>et al.</i>, &ldquo;Metrics reloaded: Recommendations for image analysis validation,&rdquo; <i>Nat. Methods</i>, vol. 21, no. 2, pp. 195&ndash;212, 2024.</p>
+<p>[20] K. Kamnitsas, C. Ledig, V. F. J. Newcombe, J. P. Simpson, A. D. Kane, D. K. Menon, D. Rueckert, and B. Glocker, &ldquo;Efficient multi-scale 3D CNN with fully connected CRF for accurate brain lesion segmentation,&rdquo; <i>Med. Image Anal.</i>, vol. 36, pp. 61&ndash;78, 2017.</p>
+<p>[21] R. Gu, G. Wang, T. Song, R. Huang, M. Aertsen, J. Deprest, S. Ourselin, T. Vercauteren, and S. Zhang, &ldquo;CA-Net: Comprehensive attention convolutional neural networks for explainable medical image segmentation,&rdquo; <i>IEEE Trans. Med. Imag.</i>, vol. 40, no. 2, pp. 699&ndash;711, 2021.</p>
+<p>[22] G. Carannante, D. Dera, N. C. Bouaynaya, R. Ghulam Rasool, and H. M. Shafee, &ldquo;Trustworthy medical segmentation with uncertainty estimation,&rdquo; 2021.</p>
+<p>[23] N. Porz, S. Bauer, A. Pica, P. Schucht, J. Beck, R. K. Verma, J. Slotboom, M. Reyes, and R. Wiest, &ldquo;Multi-modal glioblastoma segmentation: Man versus machine,&rdquo; <i>PLoS ONE</i>, vol. 9, no. 5, art. e96873, 2014.</p>
+<p>[24] W. Jin, M. Fatehi, K. Abhishek, M. Mallya, <i>et al.</i>, &ldquo;Artificial intelligence in glioma imaging: Challenges and advances,&rdquo; <i>J. Neural Eng.</i>, vol. 17, no. 4, 2020.</p>
+<p>[25] M. Tordjman, I. Bolger, M. Yuce, F. Restrepo, Z. Liu, <i>et al.</i>, &ldquo;Large language models in cancer imaging: Applications and future perspectives,&rdquo; <i>J. Clin. Med.</i>, vol. 14, no. 10, art. 3285, 2025.</p>
+<p>[26] E. Pons, L. M. M. Braun, M. G. M. Hunink, and J. A. Kors, &ldquo;Natural language processing in radiology: A systematic review,&rdquo; <i>Radiology</i>, vol. 279, no. 2, pp. 329&ndash;343, 2016.</p>
+<p>[27] S. Kohl, B. Romera-Paredes, C. Meyer, J. De Fauw, J. R. Ledsam, K. Maier-Hein, S. M. A. Eslami, D. Jimenez Rezende, and O. Ronneberger, &ldquo;A probabilistic U-Net for segmentation of ambiguous images,&rdquo; in <i>Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)</i>, 2018, pp. 6965&ndash;6975.</p>
+<p>[28] J. Wong, A. Fong, N. McVicar, S. Smith, <i>et al.</i>, &ldquo;Comparing deep learning-based auto-segmentation of organs at risk and clinical target volumes to expert inter-observer variability in radiotherapy planning,&rdquo; <i>Radiother. Oncol.</i>, vol. 144, pp. 152&ndash;158, 2020.</p>
+<p>[29] N. Bakx, D. Rijkaart, M. van der Sangen, J. Theuws, <i>et al.</i>, &ldquo;Clinical evaluation of a deep learning segmentation model including manual adjustments afterwards for locally advanced breast cancer,&rdquo; <i>Tech. Innov. Patient Support Radiat. Oncol.</i>, 2023.</p>
+<p>[30] Y. Geifman and R. El-Yaniv, &ldquo;Selective classification for deep neural networks,&rdquo; in <i>Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)</i>, 2017, pp. 2150&ndash;2158.</p>
+<p>[31] P. M. Bruntha, S. I. A. Pandian, K. M. Sagayam, S. Bandopadhyay, M. Pomplun, and H. Dang, &ldquo;Lung_PAYNet: A pyramidal attention based deep learning network for lung nodule segmentation,&rdquo; <i>Sci. Rep.</i>, vol. 12, art. 20330, 2022.</p>
+<p>[32] H. Cui, C. Yuwen, L. Jiang, Y. Xia, and Y. Zhang, &ldquo;Multiscale attention guided U-Net architecture for cardiac segmentation in short-axis MRI images,&rdquo; <i>Comput. Methods Programs Biomed.</i>, vol. 207, 2021.</p>
+<p>[33] S. M. McKinney, M. Sieniek, V. Godbole, <i>et al.</i>, &ldquo;International evaluation of an AI system for breast cancer screening,&rdquo; <i>Nature</i>, vol. 577, no. 7788, pp. 89&ndash;94, Jan. 2020.</p>
+<p>[34] J. G. Pipe, &ldquo;Motion correction with PROPELLER MRI: Application to head motion and free-breathing cardiac imaging,&rdquo; <i>Magn. Reson. Med.</i>, vol. 42, no. 5, pp. 963&ndash;969, 1999.</p>
+<p>[35] American College of Radiology, <i>ACR Manual on Contrast Media</i>. Reston, VA, USA: Amer. College of Radiology, 2024.</p>
+<p>[36] American Cancer Society, &ldquo;MRI for cancer,&rdquo; 2025. [Online]. Available: https://www.cancer.org</p>
+<p>[37] Kaggle, &ldquo;NBME&ndash;Score clinical patient notes,&rdquo; 2022. [Online]. Available: https://www.kaggle.com</p>
+<p>[38] U.S. Food and Drug Administration, &ldquo;Artificial intelligence-enabled medical devices,&rdquo; 2025. [Online]. Available: https://www.fda.gov/medical-devices</p>
+</div>
+</div><!-- /twocol -->
+</body>
+</html>
