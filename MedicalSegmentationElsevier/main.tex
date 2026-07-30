@@ -13,7 +13,7 @@
 \begin{document}
 \begin{frontmatter}
 
-\title{Trustworthy Medical Segmentation: Uncertainty-Aware U-Net Evaluation Under Clinical Image Degradation}
+\title{Open, Uncertainty-Aware Multimodal MRI Segmentation for Reproducible Radiomics Benchmarking Under Image Degradation}
 
 \author[ucd]{Pranav Kaliaperumal\corref{cor1}}
 \cortext[cor1]{Corresponding author}
@@ -24,11 +24,11 @@
 \address[creighton]{Department of Biology (Pre-Medical), Creighton University, Omaha, NE, USA}
 
 \begin{abstract}
-Segmentation models can fail quietly when clinical images are degraded. In our study, we evaluated uncertainty-aware brain-tumor segmentation on a reproducible synthetic multimodal MRI cohort. We tested U-Net and Attention U-Net with MC dropout across eight clinically motivated corruptions at five severity levels. Attention U-Net reached a whole-tumor Dice of 0.990 on clean data, but severe Gaussian noise reduced it to 0.089. At severity 3, predictive uncertainty correlated moderately with segmentation error ($r=0.53$) and detected failed slices with an AUROC of 0.843. We extend the original analysis with patient-level five-fold cross-validation, a ResUNet baseline, MC-dropout ablations, and attention-gate visualizations, all reported through a data-driven manuscript section. We present uncertainty as a quality-assurance aid for physician review, not a replacement for clinical judgment.
+Reliable tumor regions of interest are a prerequisite for reproducible radiomic feature extraction, yet segmentation models can fail quietly when image quality changes. In our study, we evaluated uncertainty-aware brain-tumor segmentation on an open, reproducible synthetic multimodal MRI cohort. We tested U-Net and Attention U-Net with MC dropout across eight clinically motivated corruptions at five severity levels. Attention U-Net reached a whole-tumor Dice of 0.990 on clean data, but severe Gaussian noise reduced it to 0.089. At severity 3, predictive uncertainty correlated moderately with segmentation error ($r=0.53$) and detected failed slices with an AUROC of 0.843. We extend the analysis with patient-level five-fold cross-validation, a ResUNet baseline, MC-dropout ablations, and attention-gate visualizations, all reported through a data-driven manuscript section. By releasing the phantom generator, multimodal fusion models, corruptions, and evaluation workflow, we provide an open benchmark for studying the reliability of the segmentation step that precedes radiomics. We present uncertainty as a quality-assurance aid for physician review, not a replacement for clinical judgment.
 \end{abstract}
 
 \begin{keyword}
-Medical image segmentation \sep Uncertainty quantification \sep Monte Carlo dropout \sep Robustness evaluation \sep Brain tumor MRI \sep Attention mechanism
+Radiomics reproducibility \sep Multimodal MRI \sep Medical image segmentation \sep Uncertainty quantification \sep Monte Carlo dropout \sep Robustness evaluation \sep Open-source benchmark
 \end{keyword}
 \end{frontmatter}
 

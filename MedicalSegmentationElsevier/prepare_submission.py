@@ -29,6 +29,7 @@ def main():
     (OUT / "main.tex").write_text(main_text, encoding="utf-8")
     copy2(SOURCE / "references.bib", OUT / "references.bib")
     copy2(HERE / "highlights.txt", OUT / "highlights.txt")
+    copy2(HERE / "special_issue_cover_letter.md", OUT / "special_issue_cover_letter.md")
     copy_tree_files(SOURCE / "sections", OUT / "sections", "*.tex")
     copy_tree_files(HERE / "sections", OUT / "sections", "*.tex")
     copy_tree_files(SOURCE / "figures", OUT / "figures", "*.pdf")
