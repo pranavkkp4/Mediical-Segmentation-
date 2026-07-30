@@ -1,0 +1,8 @@
+\section{Extended Validation Protocol}
+\label{sec:elsevier-protocol}
+
+For the revision, we moved beyond the original fixed split and ran patient-level five-fold cross-validation across all 60 synthetic volumes. Each outer fold holds out 12 volumes. From the remaining 48, we reserve five patient-disjoint volumes for early stopping and use the other 43 for training. This arrangement keeps slices from a given volume out of both model selection and outer testing.
+
+We compare three compact 2D backbones: U-Net, Attention U-Net, and ResUNet. ResUNet uses residual encoder and decoder blocks but follows the same deep-block MC-dropout policy, which lets us compare architectures without changing dropout placement. For every fold, we record whole-tumor Dice, HD95, UCE, and failure-detection AUROC. We report fold means and standard deviations for clean data and severity-3 corruptions. To compare U-Net with Attention U-Net, we apply paired Wilcoxon signed-rank tests to matched held-out volumes rather than treating adjacent slices as independent observations.
+
+We also examine practical MC-dropout choices. The dropout-rate sweep uses $p\in\{0.05,0.10,0.20,0.30\}$ and relates clean Dice to UCE under severity-3 Gaussian noise. The pass-count sweep uses $T\in\{5,10,20,30,50\}$ and reports failure-detection AUROC alongside measured MC inference time per slice. Timing includes warmed-up stochastic forward passes only; it excludes corruption generation, metric calculation, and disk I/O. Finally, we visualize the coarsest attention-gate coefficient map, $\alpha^l$, for a clean image and matched severity-3 Gaussian-noise and contrast-shift inputs. Our renderer inserts the resulting tables and figures directly from the experiment outputs.

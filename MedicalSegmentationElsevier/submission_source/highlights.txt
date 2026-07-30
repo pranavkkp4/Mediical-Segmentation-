@@ -1,0 +1,4 @@
+Benchmarks MRI segmentation under eight clinically motivated degradations.
+MC dropout uncertainty detects segmentation failure under severe noise.
+Predictive entropy detects failures with an AUROC of 0.843.
+Selective routing directs uncertain segmentations to expert review.

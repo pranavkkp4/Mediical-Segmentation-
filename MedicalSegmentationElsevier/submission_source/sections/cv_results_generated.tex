@@ -1,0 +1,128 @@
+\section{Five-fold cross-validation and ablations}
+\label{sec:revision-results}
+
+We generated the following values from patient-disjoint outer folds. We assessed UCE
+and failure AUROC under severity-3 Gaussian noise; lower UCE and HD95 are better.
+
+\begin{table*}[!t]
+\caption{Five-fold patient-level cross-validation summary (mean $\pm$ SD).}
+\label{tab:cv-summary}
+\centering
+\begin{tabular}{lcccc}
+\hline
+Backbone & Dice & HD95 (px) & UCE & Failure AUROC \\
+\hline
+U-Net & 0.923 $\pm$ 0.163 & 1.511 $\pm$ 3.359 & 0.047 $\pm$ 0.028 & 0.732 $\pm$ 0.291 \\
+Attention U-Net & 0.899 $\pm$ 0.211 & 0.040 $\pm$ 0.041 & 0.032 $\pm$ 0.015 & 0.513 $\pm$ 0.152 \\
+ResUNet & 0.991 $\pm$ 0.004 & 0.047 $\pm$ 0.034 & 0.011 $\pm$ 0.005 & 0.763 $\pm$ 0.127 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\caption{Whole-tumour Dice at severity 3 across the three backbones (five-fold mean $\pm$ SD).}
+\label{tab:three-backbone-s3}
+\centering
+\begin{tabular}{lccc}
+\hline
+Corruption & U-Net & Attention U-Net & ResUNet \\
+\hline
+Gaussian & 0.213 $\pm$ 0.119 & 0.406 $\pm$ 0.072 & 0.217 $\pm$ 0.100 \\
+Motion & 0.909 $\pm$ 0.148 & 0.884 $\pm$ 0.203 & 0.968 $\pm$ 0.007 \\
+Defocus & 0.908 $\pm$ 0.147 & 0.884 $\pm$ 0.203 & 0.964 $\pm$ 0.010 \\
+Low res. & 0.904 $\pm$ 0.145 & 0.880 $\pm$ 0.201 & 0.964 $\pm$ 0.008 \\
+Contrast & 0.753 $\pm$ 0.253 & 0.504 $\pm$ 0.224 & 0.726 $\pm$ 0.251 \\
+Brightness & 0.704 $\pm$ 0.373 & 0.661 $\pm$ 0.258 & 0.933 $\pm$ 0.097 \\
+Occlusion & 0.538 $\pm$ 0.202 & 0.643 $\pm$ 0.204 & 0.797 $\pm$ 0.100 \\
+JPEG & 0.921 $\pm$ 0.158 & 0.896 $\pm$ 0.210 & 0.988 $\pm$ 0.003 \\
+\hline
+\end{tabular}
+\end{table*}
+
+For the paired Wilcoxon tests, we used one mean Dice value per held-out volume. This
+avoids overstating significance by treating correlated adjacent slices as independent.
+
+\begin{table}[!t]
+\caption{Paired U-Net versus Attention U-Net tests. $\Delta$ is attention minus U-Net Dice.}
+\label{tab:paired-tests}
+\centering
+\begin{tabular}{lccc}
+\hline
+Condition & $\Delta$ Dice & $n$ volumes & $p$ \\
+\hline
+Clean & -0.024 & 60 & 0.066 \\
+Gaussian & 0.192 & 60 & <0.001 \\
+Motion & -0.025 & 60 & 0.838 \\
+Defocus & -0.023 & 60 & 0.831 \\
+Low res. & -0.024 & 60 & 0.996 \\
+Contrast & -0.249 & 60 & <0.001 \\
+Brightness & -0.043 & 60 & 0.621 \\
+Occlusion & 0.105 & 60 & <0.001 \\
+JPEG & -0.025 & 60 & 0.086 \\
+\hline
+\end{tabular}
+\end{table}
+\subsection{MC-dropout parameter ablation}
+
+Figure~\ref{fig:dropout-rate} shows how clean Dice changes relative to severity-3
+Gaussian-noise UCE across dropout rates. Our latency measurement excludes corruption
+generation, metric calculation, and disk I/O.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig10_dropout_rate_ablation.pdf}
+\caption{Dropout-rate ablation: clean Dice versus severity-3 Gaussian-noise UCE.}
+\label{fig:dropout-rate}
+\end{figure}
+
+\begin{table}[!t]
+\caption{MC-dropout rate sweep.}
+\centering
+\begin{tabular}{lcc}
+\hline
+$p$ & Clean Dice & UCE \\
+\hline
+0.05 & 0.990 & 0.030 \\
+0.10 & 0.990 & 0.036 \\
+0.20 & 0.989 & 0.032 \\
+0.30 & 0.989 & 0.047 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig11_pass_count_ablation.pdf}
+\caption{MC pass-count trade-off between failure AUROC and MC inference latency.}
+\label{fig:pass-count}
+\end{figure}
+
+\begin{table}[!t]
+\caption{MC pass-count sweep under severity-3 Gaussian noise.}
+\centering
+\begin{tabular}{rcc}
+\hline
+$T$ & Failure AUROC & Latency (ms/slice) \\
+\hline
+5 & 0.646 & 42.5 \\
+10 & 0.662 & 84.9 \\
+20 & 0.656 & 170.3 \\
+30 & 0.667 & 254.5 \\
+50 & 0.657 & 425.0 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Attention-gate response under corruption}
+
+Figure~\ref{fig:attention-gates} shows the coarsest gate's coefficient map,
+$\alpha^l$, for matched clean, severity-3 Gaussian-noise, and severity-3
+contrast-shift inputs. We use these maps as an interpretive visual aid, not as
+causal evidence for a specific failure mechanism.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.76\textwidth]{figures/fig9_attention_gates.pdf}
+\caption{Attention-gate coefficients under clean and corrupted inputs.}
+\label{fig:attention-gates}
+\end{figure*}

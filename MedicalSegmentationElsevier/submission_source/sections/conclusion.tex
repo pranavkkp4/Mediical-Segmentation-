@@ -1,0 +1,10 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+In our controlled synthetic cohort, Attention U-Net with deep-block MC dropout achieved a clean whole-tumor Dice of 0.990 and matched or exceeded the U-Net baseline for most corruptions. Under severity-3 Gaussian noise, its predictive uncertainty identified failed slices with an AUROC of 0.843. We also found that uncertainty maps concentrated around tumor margins and other visually ambiguous areas. In a simulated review policy, the same signal identified outputs that should be routed for expert review. The accompanying pipeline reproduces the full process, from phantom generation to paper assembly.
+
+We see a limited but useful role for systems of this kind. They may reduce repetitive work in segmentation, measurement, and preliminary quality checks, but prospective clinical studies must show that they improve workflow or decisions. Clinicians remain responsible for patient care. A medical-imaging model should make its uncertainty visible, support expert review, and never be presented as a replacement for clinical expertise.
+
+\section*{Acknowledgment}
+
+We thank the clinical staff whose shadowing sessions and workflow discussions informed our corruption taxonomy and physician-in-the-loop perspective.

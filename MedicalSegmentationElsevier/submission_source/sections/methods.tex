@@ -1,0 +1,109 @@
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Architecture Overview}
+
+We evaluate two backbone architectures for segmenting brain tumor subregions:
+
+\emph{U-Net Baseline.} The baseline follows the standard encoder-decoder design: four downsampling blocks connect to four upsampling blocks through skip pathways. Each block contains two $3\times3$ convolutions with batch normalization and ReLU activation. For MC dropout segmentation, we place 2D dropout layers ($p=0.1$) only in the deep semantic blocks---the third and fourth encoder stages, the bottleneck, and the first two decoder stages. Low-level feature extraction remains deterministic. We enable dropout during training and again during MC dropout inference. Across the encoder, spatial resolution halves as the channel count doubles: $12\rightarrow24\rightarrow48\rightarrow96\rightarrow192$. The decoder reverses this progression and concatenates the corresponding skip connection at each level.
+
+\emph{Attention U-Net.} For Attention U-Net, we replace the baseline's standard skip connections with the attention gates proposed by Oktay et al. \cite{oktay2018attention}. Each gate receives a gating signal from the coarser decoder feature map and a skip-connection feature map from the encoder, then produces a spatial attention coefficient:
+\begin{equation}
+q_{\mathrm{att}}^{l}
+=\sigma_{1}\!\left(W_{x}^{T}x^{l}+W_{g}^{T}g\right),
+\label{eq:attention-score}
+\end{equation}
+\begin{equation}
+\alpha^{l}=\sigma_{2}\!\left(\psi^{T}q_{\mathrm{att}}^{l}+b_{\psi}\right),
+\label{eq:attention-coefficient}
+\end{equation}
+\begin{equation}
+\hat{x}_{i,l}=\alpha_{i,l}\cdot x_{i,l},
+\label{eq:attention-feature}
+\end{equation}
+where $x^{l}$ denotes the skip-connection feature, $g$ the gating signal, and $\alpha$ the attention coefficient. We concatenate the suppressed features $\hat{x}$ with the upsampled decoder features, thereby reducing the propagation of background noise.
+
+\subsection{Monte Carlo Dropout for Uncertainty Estimation}
+
+We use MC dropout to approximate Bayesian inference as described by Gal and Ghahramani \cite{gal2016dropout}. With dropout enabled at inference time, the model performs $T$ stochastic forward passes. For each voxel $i$, we collect predictions $\{\hat{y}_{i}^{(t)}\}_{t=1}^{T}$ and compute the predictive mean
+\begin{equation}
+\bar{y}_{i}=\frac{1}{T}\sum_{t=1}^{T}\hat{y}_{i}^{(t)},
+\label{eq:predictive-mean}
+\end{equation}
+the predictive uncertainty (entropy)
+\begin{equation}
+H[y_i]= -\sum_{c=1}^{C}\bar{y}_{i,c}\log \bar{y}_{i,c},
+\label{eq:predictive-entropy}
+\end{equation}
+and the epistemic uncertainty (mutual information)
+\begin{equation}
+\begin{split}
+\operatorname{MI}[y_i,\theta\mid x_i,D]
+={}&H[y_i\mid x_i,D]\\
+&-\mathbb{E}_{p(\theta\mid D)}\!\left[H[y_i\mid x_i,\theta]\right].
+\end{split}
+\label{eq:mutual-information}
+\end{equation}
+Although the framework defines both quantities, our scalar uncertainty score is predictive entropy $H[y_i]$ averaged over all voxels in a slice. This slice-level mean summarizes total predictive uncertainty. We use $T=30$ forward passes as a balance between uncertainty quality and computational overhead. On the CPU-only evaluation hardware, one deterministic forward pass over a $128\times128$ slice takes approximately 11 ms; a complete $T=30$ uncertainty estimate takes approximately 0.4 s per slice.
+
+\subsection{Clinically Motivated Image Degradation}
+
+Table~\ref{tab:corruptions} summarizes eight corruption types designed to simulate common clinical MRI conditions. We apply each corruption at five severity levels (1--5), yielding 40 distinct degradation conditions in addition to the clean baseline. We calibrated the scales on held-out synthetic data; within this benchmark, levels 3 and 5 denote moderate and severe corruption, respectively.
+
+\begin{table*}[t]
+\centering
+\caption{Clinically Motivated Corruption Functions}
+\label{tab:corruptions}
+\begin{tabular}{@{}p{0.18\textwidth}p{0.27\textwidth}p{0.49\textwidth}@{}}
+\hline
+\textbf{Degradation} & \textbf{Clinical Origin} & \textbf{Implementation} \\
+\hline
+Gaussian Noise & Thermal sensor noise & Additive $\mathcal{N}(0,\sigma I)$, $\sigma=0.15$--$1.40$ \\
+Motion Blur & Patient movement & Linear kernel convolution, 3--13 px \\
+Defocus Blur & Off-resonance, shimming & Gaussian kernel, $\sigma=0.7$--$2.6$ px \\
+Low Resolution & Accelerated scanning & $1.5\times$--$6\times$ downsample-upsample \\
+Contrast Shift & Protocol variation & Gamma transform, $\gamma=0.8$--$0.22$ \\
+Brightness Shift & Coil sensitivity & Additive intensity delta, 0.3--2.5 \\
+Occlusion & Susceptibility artifact & 4--14 random zero patches, 12--30 px \\
+JPEG Compression & PACS transmission & Quality factor 70--5 \\
+\hline
+\end{tabular}
+\end{table*}
+
+Two of these degradation modes appeared repeatedly during clinical shadowing. Patient movement or physiological motion commonly produced motion blur; radiologists addressed it with motion-correction sequences such as PROPELLER \cite{pipe1999propeller} or repeated the affected acquisitions. Susceptibility-related occlusions, particularly near metallic implants, called for adjustments such as echo-time optimization or metal artifact reduction sequences to preserve diagnostic utility.
+
+\subsection{Training Protocol}
+
+We train all models with a combined cross-entropy and Dice loss:
+\begin{equation}
+\mathcal{L}=\lambda_{\mathrm{CE}}\mathcal{L}_{\mathrm{CE}}+\lambda_{\mathrm{Dice}}\mathcal{L}_{\mathrm{Dice}},
+\label{eq:combined-loss}
+\end{equation}
+with $\lambda_{\mathrm{CE}}=\lambda_{\mathrm{Dice}}=0.5$. For $C$ tumor subregions, the multiclass soft Dice loss is
+\begin{equation}
+\mathcal{L}_{\mathrm{Dice}}
+=1-\frac{1}{C}\sum_{c=1}^{C}
+\frac{2\sum_i y_{i,c}\hat{y}_{i,c}+\epsilon}
+{\sum_i y_{i,c}+\sum_i\hat{y}_{i,c}+\epsilon}.
+\label{eq:dice-loss}
+\end{equation}
+We optimize with AdamW using an initial learning rate of $10^{-3}$, a cosine annealing schedule, weight decay of $10^{-4}$, and early stopping after 7 epochs without improvement in validation whole-tumor Dice. Input slices are $128\times128$ and are z-score normalized by modality within the head mask. Augmentation consists of random horizontal and vertical flips, $90^{\circ}$ rotations, and rotations of $\pm15^{\circ}$.
+
+\subsection{Evaluation Metrics}
+
+We evaluate segmentation quality with the metrics recommended for image analysis validation \cite{maierhein2024metrics}:
+\begin{itemize}
+    \item Dice Similarity Coefficient (DSC): $\mathrm{DSC}=2\lvert X\cap Y\rvert/(\lvert X\rvert+\lvert Y\rvert)$.
+    \item Intersection over Union (IoU): $\mathrm{IoU}=\lvert X\cap Y\rvert/\lvert X\cup Y\rvert$.
+    \item 95th-percentile Hausdorff Distance (HD95): robust maximum surface distance between prediction and ground truth, reported in pixels.
+    \item Boundary Dice: Dice computed on boundary regions dilated by 2 pixels.
+\end{itemize}
+
+We assess uncertainty quality with:
+\begin{itemize}
+    \item Uncertainty Calibration Error (UCE): alignment between predicted uncertainty and actual voxel error across quantile bins.
+    \item Expected Calibration Error (ECE): standard confidence calibration across probability bins.
+    \item Failure Detection AUROC: discrimination of failed slices (whole-tumor Dice $<0.65$) using the slice-level mean predictive entropy as the failure predictor.
+    \item Uncertainty--Error Correlation: Pearson $r$ between slice-level mean predictive entropy and segmentation error ($1-\mathrm{Dice}$).
+    \item Selective Prediction Coverage: fraction of predictions retained at varying uncertainty thresholds, with the Dice computed on retained predictions.
+\end{itemize}

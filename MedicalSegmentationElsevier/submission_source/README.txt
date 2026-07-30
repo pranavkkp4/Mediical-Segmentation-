@@ -1,0 +1,1 @@
+Self-contained Elsevier submission source. Compile main.tex with pdflatex, bibtex, pdflatex, pdflatex. Upload highlights.txt and figures/graphical_abstract.png as separate submission items if requested.
